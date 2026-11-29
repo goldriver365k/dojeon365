@@ -41,13 +41,14 @@
 <meta property="og:locale" content="ja_JP">
 <link rel="icon" href="/assets/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-<link rel="stylesheet" href="/assets/global.css?v=20261129.0741">
-<link rel="stylesheet" href="/assets/footer.css?v=20261129.0741">
+<link rel="stylesheet" href="/assets/tokens.css?v=20261129.1030">
+<link rel="stylesheet" href="/assets/global.css?v=20261129.1030">
+<link rel="stylesheet" href="/assets/footer.css?v=20261129.1030">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ホーム","item":"https://digistep365.com/ja/"},{"@type":"ListItem","position":2,"name":"Galaxyレッスン","item":"https://digistep365.com/ja/galaxy/"}]}]}</script>
-<script src="/assets/global.js?v=20261129.0741" defer></script>
-<script src="/assets/share.js?v=20261129.0741" defer></script>
-<script src="/assets/analytics.js?v=20261129.0741" defer></script>
-<script type="module" src="/assets/global-device.js?v=20261129.0741"></script>
+<script src="/assets/global.js?v=20261129.1030" defer></script>
+<script src="/assets/share.js?v=20261129.1030" defer></script>
+<script src="/assets/analytics.js?v=20261129.1030" defer></script>
+<script type="module" src="/assets/global-device.js?v=20261129.1030"></script>
 </head>
 <body>
 <header class="top">
@@ -55,9 +56,11 @@
   <div class="size" role="group" aria-label="文字の大きさ"><button type="button" class="size--normal" data-size="normal" aria-pressed="true" aria-label="標準" title="標準"><span aria-hidden="true">A</span></button><button type="button" class="size--large" data-size="large" aria-pressed="false" aria-label="大" title="大"><span aria-hidden="true">A</span></button><button type="button" class="size--xlarge" data-size="xlarge" aria-pressed="false" aria-label="特大" title="特大"><span aria-hidden="true">A</span></button></div>
 </header>
 <main class="page" id="main">
+<div class="page-head">
 <nav class="crumbs" aria-label="現在地"><ol><li><a href="/ja/">ホーム</a></li><li aria-current="page">Galaxyレッスン</li></ol></nav>
 <h1>Galaxyスマホ教室</h1>
 <p class="lead">テーマを選んでください。どのレッスンも一度に1つの操作だけを説明します。</p>
+</div>
 <section class="device" id="my-phone" aria-labelledby="dev-h">
   <div class="device__head"><h2 id="dev-h">私のスマホ</h2>
   <p class="device__now" data-device-now>未選択 · 一般的な説明</p></div>
@@ -82,7 +85,7 @@
   <p class="device__note">選ぶかどうかは自由です。このブラウザにだけ保存され、機種を推測することはありません。</p>
   </details>
 </section>
-<section class="group"><h2>基本</h2>
+<section class="group fam-basic"><h2>基本</h2>
 <section class="cat" id="c01">
   <h3><span class="num">01</span> 電源を入れる・切る</h3>
   <p class="cat__desc">ボタン、充電、電源、ロック画面</p>
@@ -114,7 +117,7 @@
   <ul class="lessons"><li><a href="/ja/galaxy/send-and-reply-messages/" data-id="g06-send">メッセージを送る・返信する<span>5ステップ</span></a></li><li><a href="/ja/galaxy/type-letters-numbers-symbols/" data-id="g06-type">文字・数字・記号を入力する<span>4ステップ</span></a></li><li><a href="/ja/galaxy/fix-typing-mistakes/" data-id="g06-fix">入力ミスを直す<span>3ステップ</span></a></li><li><a href="/ja/galaxy/copy-and-paste/" data-id="g06-copy">コピーして貼り付ける<span>4ステップ</span></a></li><li><a href="/ja/galaxy/attach-photo-to-message/" data-id="g06-photo">メッセージに写真を付ける<span>6ステップ</span></a></li><li><a href="/ja/galaxy/translate-text/" data-id="g06-translate">文章を翻訳する<span>6ステップ</span></a></li></ul>
 </section>
 </section>
-<section class="group"><h2>毎日の使い方</h2>
+<section class="group fam-life"><h2>毎日の使い方</h2>
 <section class="cat" id="c07">
   <h3><span class="num">07</span> 通知とクイック設定</h3>
   <p class="cat__desc">通知パネル、ライト、自動回転、おやすみモード</p>
@@ -151,7 +154,7 @@
   <ul class="lessons"><li><a href="/ja/galaxy/email-photos-with-gmail/" data-id="x13-gmail">Gmailで写真をメールする<span>7ステップ</span></a></li><li><a href="/ja/galaxy/send-a-video-to-family/" data-id="x13-video">家族に動画を送る<span>6ステップ</span></a></li><li><a href="/ja/galaxy/video-call-with-google-meet/" data-id="x13-meet">Google Meetでビデオ通話する<span>5ステップ</span></a></li></ul>
 </section>
 </section>
-<section class="group"><h2>そのほかの機能</h2>
+<section class="group fam-apply"><h2>そのほかの機能</h2>
 <section class="cat" id="c14">
   <h3><span class="num">14</span> Samsung Walletで支払う</h3>
   <p class="cat__desc">Walletを開いてカードを選ぶ</p>
@@ -178,7 +181,7 @@
   <ul class="lessons"><li><a href="/ja/galaxy/battery-usage-by-app/" data-id="g18-usage">電池をたくさん使うアプリを探す<span>4ステップ</span></a></li><li><a href="/ja/galaxy/power-saving/" data-id="g18-saver">省電力をオンにする<span>3ステップ</span></a></li><li><a href="/ja/galaxy/check-storage/" data-id="g18-storage">ストレージを確認する<span>4ステップ</span></a></li><li><a href="/ja/galaxy/clean-up-large-files/" data-id="g18-clean">大きなファイルを整理する<span>4ステップ</span></a></li><li><a href="/ja/galaxy/device-care/" data-id="g18-care">デバイスケアでスマホを点検する<span>3ステップ</span></a></li><li><a href="/ja/galaxy/software-update/" data-id="g18-update">ソフトウェアを更新する<span>3ステップ</span></a></li><li><a href="/ja/galaxy/check-model-and-one-ui-version/" data-id="g18-version">機種とOne UIのバージョンを確認する<span>5ステップ</span></a></li></ul>
 </section>
 </section>
-<section class="group"><h2>上級とトラブル対処</h2>
+<section class="group fam-adv"><h2>上級とトラブル対処</h2>
 <section class="cat" id="c19">
   <h3><span class="num">19</span> Galaxy AIとBixby</h3>
   <p class="cat__desc">音声での依頼とGalaxy AIの機能</p>

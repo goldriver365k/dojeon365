@@ -12,30 +12,42 @@
  *
  * 진행 상황과 글씨 크기는 이 기기의 localStorage 에만 저장한다(서버로 보내지 않음).
  */
-import { CATEGORIES } from '../data/categories.js?v=20261129.0741';
-import { CHAPTERS, GROUPS, findLesson as findGalaxyLesson, allLessons } from '../data/galaxy/index.js?v=20261129.0741';
-import * as DIGITAL from '../data/digital/index.js?v=20261129.0741';
-import * as AI from '../data/ai/index.js?v=20261129.0741';
-import * as SCAM from '../data/scam/index.js?v=20261129.0741';
-import * as CREATIVE from '../data/creative/index.js?v=20261129.0741';
-import * as CAREER from '../data/career/index.js?v=20261129.0741';
+import { CATEGORIES } from '../data/categories.js?v=20261129.1030';
+import { CHAPTERS, GROUPS, findLesson as findGalaxyLesson, allLessons } from '../data/galaxy/index.js?v=20261129.1030';
+import * as DIGITAL from '../data/digital/index.js?v=20261129.1030';
+import * as AI from '../data/ai/index.js?v=20261129.1030';
+import * as SCAM from '../data/scam/index.js?v=20261129.1030';
+import * as CREATIVE from '../data/creative/index.js?v=20261129.1030';
+import * as CAREER from '../data/career/index.js?v=20261129.1030';
 /** 목차형 과정(생활 디지털 연습장·시니어 AI 교실): 주소 #/<키> */
-import * as KAKAO from '../data/kakaotalk/public.js?v=20261129.0741';
+import * as KAKAO from '../data/kakaotalk/public.js?v=20261129.1030';
 // 카카오톡 사용법: 국내 전용. 공개된(실제 화면·검수 완료) 수업만 카드가 있고 나머지는 ‘수업 준비 중’
 const COURSES = { kakaotalk: KAKAO, digital: DIGITAL, ai: AI, scam: SCAM, creative: CREATIVE, career: CAREER };
-import { BASE } from '../data/galaxy/helpers.js?v=20261129.0741';
-import { renderScreen } from './screens.js?v=20261129.0741';
-import { renderKakao } from './kakao-screens.js?v=20261129.0741';
-import { appInfo, appIconStandalone } from './apps.js?v=20261129.0741';
-import { speechText, stepWords, pickVoice, koreanVoices, voiceLabel, SPEECH } from './speech.js?v=20261129.0741';
-import { VERSION } from './version.js?v=20261129.0741';
-import { SERIES, MODELS, ONEUI, BASE_ONEUI, modelOf, seriesOf, deviceLabel, supportFor, SUPPORT_LABEL } from '../data/devices.js?v=20261129.0741';
-import { metaOf } from '../data/galaxy/meta.js?v=20261129.0741';
+import { BASE } from '../data/galaxy/helpers.js?v=20261129.1030';
+import { renderScreen } from './screens.js?v=20261129.1030';
+import { renderKakao } from './kakao-screens.js?v=20261129.1030';
+import { appInfo, appIconStandalone } from './apps.js?v=20261129.1030';
+import { speechText, stepWords, pickVoice, koreanVoices, voiceLabel, SPEECH } from './speech.js?v=20261129.1030';
+import { VERSION } from './version.js?v=20261129.1030';
+import { SERIES, MODELS, ONEUI, BASE_ONEUI, modelOf, seriesOf, deviceLabel, supportFor, SUPPORT_LABEL } from '../data/devices.js?v=20261129.1030';
+import { metaOf } from '../data/galaxy/meta.js?v=20261129.1030';
 
 const STORE_KEY = 'dojeon365.galaxy.v1';
 // 목차 구분별 분야 색(디자인 시스템): 기초 파랑, 생활 초록, 응용 보라, 고급 및 문제 해결 남색
 const GROUP_CAT = { basic: 'cat-1', life: 'cat-3', apply: 'cat-2', adv: 'cat-4' };
-const HOME_CAT = { galaxy: 'cat-1', kakaotalk: 'cat-5', scam: 'cat-4', 'digital-life': 'cat-3', ai: 'cat-2', creative: 'cat-1', career: 'cat-3' };
+const HOME_CAT = { galaxy: 'cat-1', iphone: 'cat-1', kakaotalk: 'cat-5', scam: 'cat-4', 'digital-life': 'cat-3', ai: 'cat-2', creative: 'cat-3', career: 'cat-1' };
+// 과정 아이콘(Lucide, ISC 라이선스): 24 격자·선 굵기 2로 통일
+const LU = (d) => `<svg class="cat__ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const CAT_ICON = {
+  galaxy: LU('<rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>'),
+  iphone: LU('<rect width="14" height="20" x="5" y="2" rx="3" ry="3"/><path d="M10 5h4"/>'),
+  kakaotalk: LU('<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>'),
+  scam: LU('<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>'),
+  'digital-life': LU('<rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/>'),
+  ai: LU('<path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/>'),
+  creative: LU('<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>'),
+  career: LU('<path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/>'),
+};
 // 카테고리별 ‘수업 준비 중’ 표시: 카카오톡은 공개 수업이 하나도 없을 때만
 const isPreparing = (c) => (c.id === 'kakaotalk' ? KAKAO.PUBLIC_COUNT === 0 || KAKAO.PUBLIC_COUNT < KAKAO.allLessons().length : c.preparing);
 const app = document.getElementById('app');
@@ -69,6 +81,7 @@ const ICON = {
   close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
   search: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15.5 15.5L20 20" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>',
   chev: '<svg viewBox="0 0 24 24" aria-hidden="true" class="chev"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  list: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>',
   home: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>',
 };
 
@@ -85,7 +98,7 @@ function fontControl() {
 
 function topbar({ back, backLabel = '뒤로', title = '' } = {}) {
   return `<header class="topbar">
-    ${back ? `<a class="topbar__back" href="${back}">${ICON.prev}<span>${esc(backLabel)}</span></a>` : `<a class="topbar__brand" href="#/" aria-label="DigiStep365 Easy Digital Lesson — 홈으로"><img class="logo-mark" src="assets/logo-mark.png" alt="" width="45" height="48"><span class="logo-text" aria-hidden="true"><span class="logo-name">Digi<b>Step</b>365</span><small class="logo-sub" lang="en">Easy Digital Lesson</small></span></a>`}
+    ${back ? `<a class="topbar__back" href="${back}">${ICON.prev}<span>${esc(backLabel)}</span></a>` : `<a class="topbar__brand" href="#/"><img class="logo-mark" src="assets/logo-mark.png" alt="" width="45" height="48"><span class="logo-text"><span class="logo-name">Digi<b>Step</b>365</span><small class="logo-sub" lang="en">Easy Digital Lesson</small></span><span class="sr-only"> — 홈으로</span></a>`}
     ${title ? `<span class="topbar__title">${esc(title)}</span>` : ''}
     ${fontControl()}
   </header>`;
@@ -96,13 +109,26 @@ function topbar({ back, backLabel = '뒤로', title = '' } = {}) {
 function viewHome() {
   document.title = '휴대폰 사용법 | 갤럭시·아이폰·카카오톡 사용법 | DigiStep365';
   return `${topbar()}
-  <main class="page" id="main">
-    <h1 class="page__title">누구나 쉽게 배우는 휴대폰 사용법</h1>
-    <p class="lead">무엇을 배워 볼까요? 천천히, 한 번에 한 가지씩 따라 하면 됩니다.</p>
-    <ul class="cat-list">
+  <section class="band home-band">
+    <div class="band__in home-hero">
+      <p class="numblock numblock--hero" aria-hidden="true"><small>한 번에</small><b>1</b><small>동작씩</small></p>
+      <div class="home-hero__body">
+        <h1 class="page__title rule-under">누구나 쉽게 배우는 휴대폰 사용법</h1>
+        <p class="home-hero__lead">무엇을 배워 볼까요? 천천히, 한 번에 한 가지씩 따라 하면 됩니다.</p>
+        <ul class="home-hero__marks">
+          <li><span class="chip-mark">무료</span><span>회원 가입 없이 모든 수업을 <em class="hl">무료</em>로 배워요</span></li>
+          <li><span class="chip-mark">그림</span><span>휴대폰 화면 그림을 보며 <em class="hl">한 단계씩</em> 따라 해요</span></li>
+          <li><span class="chip-mark">글씨</span><span>위에서 글씨를 <em class="hl">크게</em> 바꿀 수 있어요</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <main class="page page--wide" id="main">
+    <h2 class="section-h">배우고 싶은 교육을 고르세요</h2>
+    <ul class="cat-list cat-grid">
       ${CATEGORIES.map((c, i) => `<li>
         <a class="cat ${HOME_CAT[c.id] ?? 'cat-1'} ${c.ready ? '' : 'cat--soon'}" href="${c.ready ? c.href : `#/soon/${c.id}`}">
-          <span class="cat__num" aria-hidden="true">${i + 1}</span>
+          <span class="cat__tile" aria-hidden="true">${CAT_ICON[c.id] ?? ''}<span class="cat__num">${i + 1}</span></span>
           <span class="cat__body"><span class="cat__title">${esc(c.title)}</span><span class="cat__desc">${esc(c.desc)}</span>${!c.ready ? '<span class="badge badge--soon">준비 중</span>' : isPreparing(c) ? `<span class="badge badge--doing">${c.id === 'kakaotalk' && KAKAO.PUBLIC_COUNT ? `수업 ${KAKAO.PUBLIC_COUNT}개 공개 · 나머지 준비 중` : '목차 공개 · 수업 준비 중'}</span>` : ''}</span>
           ${ICON.chev}
         </a></li>`).join('')}
@@ -377,9 +403,8 @@ function viewChapter(num) {
   const group = GROUPS.find((g) => g.id === ch.group);
   return `${topbar({ back: '#/galaxy', backLabel: '목차로' })}
   <main class="page ${GROUP_CAT[ch.group] ?? ''}" id="main">
-    <p class="eyebrow">${esc(group?.title ?? '')} · 목차 ${two(ch.num)}</p>
     <h1 class="page__title">${two(ch.num)}. ${esc(ch.title)}</h1>
-    <p class="lead">배울 수업을 누르세요. 첫 단계부터 시작해요.</p>
+    <p class="lead">${esc(group?.title ?? '')} · 배울 수업을 누르세요. 첫 단계부터 시작해요.</p>
     <ul class="lesson-list">${ch.lessons.map((l) => lessonRow(l, ch)).join('')}</ul>
   </main>`;
 }
@@ -500,7 +525,8 @@ function viewCard(lesson, chapter, idx) {
   <nav class="navbar" aria-label="단계 이동">
     ${idx === 0
       ? `<a class="btn btn--nav" href="${chapterHref(chapter)}">${ICON.prev}<span>목록</span></a>`
-      : `<a class="btn btn--nav" href="#/lesson/${lesson.id}/${idx}" data-nav="prev">${ICON.prev}<span>이전</span></a>`}
+      : `<a class="btn btn--nav" href="#/lesson/${lesson.id}/${idx}" data-nav="prev">${ICON.prev}<span>이전</span></a>
+    <a class="btn btn--nav btn--toc" href="${chapterHref(chapter)}">${ICON.list}<span>목록</span></a>`}
     ${isLast
       ? `<a class="btn btn--nav btn--primary" href="#/lesson/${lesson.id}/done" data-nav="done">${ICON.done}<span>${esc(doneLabel)}</span></a>`
       : `<a class="btn btn--nav btn--primary" href="#/lesson/${lesson.id}/${idx + 2}" data-nav="next"><span>다음</span>${ICON.next}</a>`}
@@ -571,7 +597,6 @@ function viewCourseChapter(key, num) {
   document.title = `${two(ch.num)}. ${ch.title} | ${COURSE.title}`;
   return `${topbar({ back: `#/${key}`, backLabel: '목차로' })}
   <main class="page ${g?.cat ?? ''}" id="main">
-    <p class="eyebrow">${esc(g?.title ?? '')} · 목차 ${two(ch.num)}</p>
     <h1 class="page__title">${two(ch.num)}. ${esc(ch.title)}</h1>
     <p class="lead">${key === 'kakaotalk' ? `사용법 ${ch.lessons.length}가지. 배울 수업을 누르세요.` : `${esc(ch.desc)}. 배울 수업을 누르세요. 모두 연습 화면이에요.`}</p>
     <ul class="lesson-list">${ch.lessons.map((l) => courseLessonRow(l, ch, key)).join('')}</ul>

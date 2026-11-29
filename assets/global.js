@@ -8,7 +8,7 @@
   const root = document.documentElement;
   const setSize = (s) => {
     root.dataset.size = s;
-    document.querySelectorAll('[data-size]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.size === s)));
+    document.querySelectorAll('button[data-size]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.size === s)));
   };
   setSize(st.size || 'normal');
   document.addEventListener('click', (e) => {

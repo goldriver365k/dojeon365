@@ -56,3 +56,11 @@
 
 /* practice screens keep the whole screen for the lesson */
 body[data-route^="#/lesson/"] .sfoot, body[data-route^="#/lesson/"] .site-links { display: none; }
+
+/* 2026-11: 글씨 16px 이상, 진한 글자색, PC에서 조금 넓게 */
+.sfoot { max-width: 52rem; font-size: 1.0625rem; }
+.share__t { font-size: 1rem; }
+.sfoot__notice, .sfoot__links, .sfoot__langs, .sfoot__copy, .sfoot .draft { font-size: 1rem; color: var(--text-2, #33435c); }
+.sfoot__langs a { color: var(--text-2, #33435c); }
+.sfoot__brand span { font-size: 1rem; color: var(--text-2, #33435c); }
+.sfoot__slogan { color: var(--brand, #145de8); }

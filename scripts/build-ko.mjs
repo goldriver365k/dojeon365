@@ -38,7 +38,7 @@ export const koCsp = (base) => base
 const gtmHead = () => (GTM ? `<script src="/assets/gtm-head.js?v=${VERSION_REF.v}"></script>\n<script async src="https://www.googletagmanager.com/gtm.js?id=${esc(GTM)}"></script>\n` : '');
 export const koSeoMeta = () => `${gtmHead()}${GSC ? `<meta name="google-site-verification" content="${esc(GSC)}">\n` : ''}${NAVER ? `<meta name="naver-site-verification" content="${esc(NAVER)}">\n` : ''}${SITE_CONFIG.bingVerification ? `<meta name="msvalidate.01" content="${esc(SITE_CONFIG.bingVerification)}">\n` : ''}${GTM ? `<meta name="gtm-id" content="${esc(GTM)}">\n` : GA ? `<meta name="ga4-id" content="${esc(GA)}">\n` : ''}`;
 /** 방문 통계 동의 상자(분석 ID가 있을 때만) */
-export const koConsent = () => (AN ? `<div class="consent" data-consent hidden role="region" aria-label="방문 통계 동의"><p>수업을 더 좋게 만들려고 방문 통계 쿠키(구글 애널리틱스)를 써도 될까요? 거절해도 쿠키 없이 대략적인 방문 수만 세요. 회원 정보나 개인 정보는 모으지 않아요. <a href="/privacy/">자세히</a></p><div><button type="button" class="btn btn--primary" data-consent-yes>좋아요</button><button type="button" class="btn" data-consent-no>괜찮아요</button></div></div>
+export const koConsent = () => (AN ? `<div class="consent" data-consent hidden role="region" aria-label="방문 통계 동의"><p>수업을 더 좋게 만들려고 방문 통계 쿠키(구글 애널리틱스)를 써도 될까요? 거절해도 쿠키 없이 대략적인 방문 수만 세요. 회원 정보나 개인 정보는 모으지 않아요. <a href="/privacy/">개인정보처리방침 보기</a></p><div><button type="button" class="btn btn--primary" data-consent-yes>좋아요</button><button type="button" class="btn" data-consent-no>괜찮아요</button></div></div>
 <script src="/assets/analytics.js?v=${VERSION_REF.v}" defer></script>` : '');
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -137,6 +137,7 @@ ${Object.keys(alts).length ? `<link rel="alternate" hreflang="ko" href="${url}">
 <meta property="og:locale" content="ko_KR">
 <link rel="icon" href="/assets/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/tokens.css?v=${VERSION_REF.v}">
 <link rel="stylesheet" href="/assets/global.css?v=${VERSION_REF.v}">
 <link rel="stylesheet" href="/assets/footer.css?v=${VERSION_REF.v}">
 ${ld ? `<script type="application/ld+json">${JSON.stringify(ld)}</script>\n` : ''}<script src="/assets/global.js?v=${VERSION_REF.v}" defer></script>
@@ -214,6 +215,8 @@ ${footer(course.key)}
 `;
 }
 
+/** 과정별 분야 색(디자인 토큰): 기초 파랑·생활 초록·활용 노랑·AI 보라 */
+const COURSE_FAM = { galaxy: 'basic', kakaotalk: 'use', scam: 'use', digital: 'life', ai: 'ai', creative: 'life', career: 'basic' };
 function coursePage(course) {
   const path = `/learn/${course.key}/`;
   const crumbs = [['처음 화면', '/'], ['모든 수업', '/learn/'], [course.title, path]];
@@ -226,13 +229,15 @@ function coursePage(course) {
   return `${head({ title, desc, path, crumbs, alternates: course.key === 'galaxy' ? allAlts('galaxy/') : null, ld })}
 <body>
 ${header()}
-<main class="page" id="main">
+<main class="page fam-${COURSE_FAM[course.key] ?? 'basic'}" id="main">
+<div class="page-head">
 ${crumbNav(crumbs)}
 <h1>${esc(S.h1 ?? course.title)}</h1>
 <p class="lead">${esc(course.lead || course.desc)}</p>
 <a class="btn btn--primary btn--block" href="/#/${course.key}">연습 화면으로 시작하기</a>
+</div>
 <section class="seo-intro"><h2>${esc(S.h2)}</h2><p>${esc(S.intro(total, course.chapters.length))}</p></section>
-${groups.map((g) => `${g.title ? `<section class="group"><h2>${esc(g.title)}</h2>` : '<section class="group">'}
+${groups.map((g) => `${g.title ? `<section class="group fam-${g.id}"><h2>${esc(g.title)}</h2>` : '<section class="group">'}
 ${course.chapters.filter((ch) => !g.id || ch.group === g.id).map((ch) => `<section class="cat" id="c${two(ch.num)}">
   <h3><span class="num">${two(ch.num)}</span> ${esc(chapterTitle(ch))}</h3>
   ${ch.desc ? `<p class="cat__desc">${esc(ch.desc)}</p>` : ''}
@@ -255,16 +260,20 @@ function hubPage() {
 <body>
 ${header()}
 <main class="page" id="main">
+<div class="page-head">
 ${crumbNav(crumbs)}
 <h1>${esc(HUB_SEO.h1)}</h1>
 <p class="lead">수업 ${total}개를 글과 그림으로 볼 수 있어요. 따라 하기는 ‘연습 화면’에서 한 단계씩 해요.</p>
 <a class="btn btn--primary btn--block" href="/">연습 화면 처음으로</a>
+</div>
 <section class="seo-intro"><h2>${esc(HUB_SEO.h2)}</h2><p>${esc(HUB_SEO.intro)}</p></section>
-${KO_COURSES.map((c) => `<section class="cat">
+<div class="cats">
+${KO_COURSES.map((c) => `<section class="cat fam-${COURSE_FAM[c.key] ?? 'basic'}">
   <h3><a href="/learn/${c.key}/">${esc(c.title)}</a></h3>
   <p class="cat__desc">${esc(c.desc)} · 수업 ${c.chapters.reduce((a, ch) => a + ch.lessons.length, 0)}개</p>
-  <ul class="lessons">${c.chapters.slice(0, 6).map((ch) => `<li><a href="/learn/${c.key}/#c${two(ch.num)}">${esc(chapterTitle(ch))}<span>${ch.lessons.length}개</span></a></li>`).join('')}${c.chapters.length > 6 ? `<li><a href="/learn/${c.key}/">목차 ${c.chapters.length}개 모두 보기<span>›</span></a></li>` : ''}</ul>
+  <ul class="lessons">${c.chapters.slice(0, 6).map((ch) => `<li><a href="/learn/${c.key}/#c${two(ch.num)}">${esc(chapterTitle(ch))}<span>${ch.lessons.length}개</span></a></li>`).join('')}${c.chapters.length > 6 ? `<li><a href="/learn/${c.key}/">목차 ${c.chapters.length}개 모두 보기</a></li>` : ''}</ul>
 </section>`).join('\n')}
+</div>
 </main>
 ${footer()}
 </body>

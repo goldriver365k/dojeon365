@@ -272,15 +272,18 @@ function picker(lang) {
 /** 과정 첫 화면 본문. href(lesson) = 공개 수업 주소 */
 export function landingMain(course, { href, crumbs }) {
   const u = UI[course.lang];
-  return `${crumbs}
-<p class="eyebrow" lang="en">${esc(course.text.slogan)}</p>
+  return `<div class="page-head">
+${crumbs}
 <h1>${esc(course.text.title)}</h1>
 <p class="lead">${esc(course.text.sub)}</p>
+</div>
 <p class="step__note">${course.count ? u.noticeOpen : u.notice}</p>
 <p class="iphone-count">${fmt(u.ready, { n: course.count, t: course.total })}</p>
 ${picker(course.lang)}
+<div class="cats">
 ${course.chapters.map((ch) => `<section class="cat" id="c${two(ch.num)}"><h3><span class="num">${two(ch.num)}</span> ${esc(ch.title)} <small>${fmt(u.lessons, { n: ch.lessons.length })}</small></h3>
 <ul class="lessons">${ch.lessons.map((l) => `<li data-ip-req='${esc(JSON.stringify(l.requires))}'>${l.open ? `<a href="${href(l)}">${esc(l.title)}<span>${fmt(u.steps, { n: l.steps })}</span></a>` : `<span class="lessons__soon"><b class="lessons__t">${esc(l.title)}${l.essential ? ` <em>${u.essential}</em>` : ''}</b><span>${u.prep}</span></span>`}</li>`).join('')}</ul></section>`).join('\n')}
+</div>
 <script src="/assets/iphone-device.js?v=${course.version ?? ''}" defer></script>`;
 }
 

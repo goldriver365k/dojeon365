@@ -153,6 +153,7 @@ ${Object.entries(alts).map(([c, p]) => `<link rel="alternate" hreflang="${c}" hr
 <meta property="og:locale" content="${L.og}">
 <link rel="icon" href="/assets/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/tokens.css?v=${VERSION}">
 <link rel="stylesheet" href="/assets/global.css?v=${VERSION}">
 <link rel="stylesheet" href="/assets/footer.css?v=${VERSION}">
 ${ld ? `<script type="application/ld+json">${JSON.stringify(ld)}</script>\n` : ''}<script src="/assets/global.js?v=${VERSION}" defer></script>
@@ -266,11 +267,13 @@ function galaxyIndex(groups) {
 <body>
 ${header()}
 <main class="page" id="main">
+<div class="page-head">
 ${crumbNav(crumbs)}
 <h1>${UI.indexH1}</h1>
 <p class="lead">${ready === total && UI.indexLeadAll ? UI.indexLeadAll : UI.indexLead(ready, total)}</p>
+</div>
 ${UI.devicePicker ? deviceSection(L.code, G.TITLES['g18-version'] && G.LESSONS['g18-version'] ? `${base}${G.TITLES['g18-version'][0]}/` : null, UI.choosePhone) : ''}
-${Object.entries(G.GROUPS).map(([gid, gname]) => `<section class="group"><h2>${gname}</h2>
+${Object.entries(G.GROUPS).map(([gid, gname]) => `<section class="group fam-${gid}"><h2>${gname}</h2>
 ${groups.filter((g) => g.ch.group === gid).map(({ ch, lessons }) => {
     const shown = lessons.filter((x) => x.t && (x.en || G.LIST_UNTRANSLATED));
     const hidden = lessons.length - shown.length;
@@ -300,7 +303,7 @@ function homeShowcase() {
     const pic = renderScreen(card.screen, card.target, card.action);
     const texts = [...pic.svg.matchAll(/>([^<>]+)</g)].map((m) => m[1]);
     if (!texts.some((t) => HANGUL.test(t))) {
-      fig = `<figure class="demo"><a href="${base}${G.TITLES[demoId][0]}/" class="demo__pic">${pic.svg.replace('aria-hidden="true"', 'aria-hidden="true" class="pic__svg"')}</a>
+      fig = `<figure class="demo"><a href="${base}${G.TITLES[demoId][0]}/" class="demo__pic"><span class="sr-only">${esc(G.TITLES[demoId][1])}</span>${pic.svg.replace('aria-hidden="true"', 'aria-hidden="true" class="pic__svg"')}</a>
 <figcaption><b>${esc(G.LESSONS[demoId].steps[0][0])}</b> ${UI.tryIt ?? ''}</figcaption></figure>`;
     }
   }
@@ -317,13 +320,16 @@ function homePage() {
 <body>
 ${header()}
 <main class="page" id="main">
-<p class="eyebrow">${UI.slogan}</p>
+<div class="page-head">
 <h1>${UI.homeH1}</h1>
 <p class="lead">${UI.homeLead}</p>
 <a class="btn btn--primary btn--block" href="/${seg(L.code)}/galaxy/">${UI.homeCta}</a>
+</div>
 ${homeShowcase()}
+<div class="cats">
 ${IP ? `<section class="cat cat--ip"><h3><a href="${ipPath(L.code)}">${esc(IP.text.title)}</a></h3><p class="cat__desc">${esc(IP.text.sub)}</p></section>` : ''}
 ${WA && WA.count ? `<section class="cat cat--wa"><h3><a href="/${seg(L.code)}/whatsapp/">${esc(WA.text[0])}</a></h3><p class="cat__desc">${esc(WA.text[1])}</p></section>` : ''}
+</div>
 <ul class="points">
 ${UI.homePoints.map(([b, t]) => `  <li><b>${b}</b> — ${t}</li>`).join('\n')}
 </ul>
@@ -395,12 +401,16 @@ function waIndexPage() {
 <body>
 ${header()}
 <main class="page" id="main">
+<div class="page-head">
 ${crumbNav([[UI.home, `/${seg(L.code)}/`], [title, base]])}
 <h1>${esc(title)}</h1>
 <p class="lead">${esc(sub)}</p>
+</div>
 ${WA.chapters.some((ch) => ch.lessons.some((l) => l.note)) ? `<p class="step__note">${esc(WA.chapters.flatMap((ch) => ch.lessons).find((l) => l.note).note)}</p>` : ''}
+<div class="cats">
 ${WA.chapters.map((ch) => `<section class="cat" id="c${two(ch.num)}"><h3><span class="num">${two(ch.num)}</span> ${esc(ch.title)}</h3>
-<ul class="lessons">${ch.lessons.map((l) => `<li><a href="${waPath(L.code, l.slug)}">${esc(l.title)}<span>${l.steps.length}</span></a></li>`).join('')}</ul></section>`).join('\n')}
+<ul class="lessons">${ch.lessons.map((l) => `<li><a href="${waPath(L.code, l.slug)}">${esc(l.title)}<span>${UI.steps ? UI.steps(l.steps.length) : l.steps.length}</span></a></li>`).join('')}</ul></section>`).join('\n')}
+</div>
 </main>
 ${footer(false, alternates, note)}
 </body>
@@ -512,7 +522,8 @@ function adminPage(rows) {
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'none'">
-<title>콘텐츠 현황 | DigiStep365 관리</title><link rel="stylesheet" href="/assets/global.css?v=${VERSION}"></head>
+<title>콘텐츠 현황 | DigiStep365 관리</title><link rel="stylesheet" href="/assets/tokens.css?v=${VERSION}">
+<link rel="stylesheet" href="/assets/global.css?v=${VERSION}"></head>
 <body><main class="page admin">
 <a class="brand admin__brand" href="/admin/"><img src="/assets/logo-mark.png" alt="" width="40" height="43"><span><b>Digi<i>Step</i>365</b><small lang="en">${BRAND_TAGLINE}</small></span></a>
 <h1>콘텐츠 현황</h1>
@@ -550,7 +561,8 @@ function editPage() {
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' data:">
-<title>수업 편집 | DigiStep365 관리</title><link rel="stylesheet" href="/assets/global.css?v=${VERSION}"></head>
+<title>수업 편집 | DigiStep365 관리</title><link rel="stylesheet" href="/assets/tokens.css?v=${VERSION}">
+<link rel="stylesheet" href="/assets/global.css?v=${VERSION}"></head>
 <body><main class="page admin edit" data-editor>
 <a class="brand admin__brand" href="/admin/"><img src="/assets/logo-mark.png" alt="" width="40" height="43"><span><b>Digi<i>Step</i>365</b><small lang="en">${BRAND_TAGLINE}</small></span></a>
 <p><a href="/admin/">← 콘텐츠 현황</a></p>

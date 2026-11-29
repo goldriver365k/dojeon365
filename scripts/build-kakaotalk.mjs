@@ -144,7 +144,7 @@ export function adminPage({ version, brandTagline, course = 'kakaotalk', heading
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' data: blob:">
-<title>${esc(heading)} | DigiStep365 관리</title><link rel="stylesheet" href="/assets/global.css?v=${version}"><link rel="stylesheet" href="/assets/admin-kakao.css?v=${version}"></head>
+<title>${esc(heading)} | DigiStep365 관리</title><link rel="stylesheet" href="/assets/tokens.css?v=${version}"><link rel="stylesheet" href="/assets/global.css?v=${version}"><link rel="stylesheet" href="/assets/admin-kakao.css?v=${version}"></head>
 <body><main class="page admin kadmin" data-kadmin data-course="${course}" data-statuses='${esc(JSON.stringify(STATUS))}' data-public='${esc(JSON.stringify(PUBLIC_STATUS))}'>
 <a class="brand admin__brand" href="/admin/"><img src="/assets/logo-mark.png" alt="" width="40" height="43"><span><b>Digi<i>Step</i>365</b><small lang="en">${esc(brandTagline)}</small></span></a>
 <p><a href="/admin/">← 콘텐츠 현황</a></p>
