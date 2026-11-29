@@ -22,6 +22,7 @@ import { applyEdits } from '../i18n/edits.js';
 import { UI_EXTRA, SEO } from '../i18n/ui-extra.js';
 import { buildKo, koLessonPath } from './build-ko.mjs';
 import { HOME_SEO as GLOBAL_HOME_SEO } from '../i18n/global-seo.js';
+import { heroInner } from '../i18n/home-hero.js';
 
 /** Languages built here: every language in i18n/languages.js (except ko) that has a folder i18n/<code>/ with ui.js. en is x-default. */
 const CODES = LANGUAGES.map((l) => l.code).filter((c) => c !== 'ko' && existsSync(new URL(`../i18n/${c}/ui.js`, import.meta.url)));
@@ -155,6 +156,7 @@ ${Object.entries(alts).map(([c, p]) => `<link rel="alternate" hreflang="${c}" hr
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/tokens.css?v=${VERSION}">
 <link rel="stylesheet" href="/assets/global.css?v=${VERSION}">
+<link rel="stylesheet" href="/assets/hero.css?v=${VERSION}">
 <link rel="stylesheet" href="/assets/footer.css?v=${VERSION}">
 ${ld ? `<script type="application/ld+json">${JSON.stringify(ld)}</script>\n` : ''}<script src="/assets/global.js?v=${VERSION}" defer></script>
 <script src="/assets/share.js?v=${VERSION}" defer></script>${AN ? `\n<script src="/assets/analytics.js?v=${VERSION}" defer></script>` : ''}
@@ -320,10 +322,8 @@ function homePage() {
 <body>
 ${header()}
 <main class="page" id="main">
-<div class="page-head">
-<h1>${UI.homeH1}</h1>
-<p class="lead">${UI.homeLead}</p>
-<a class="btn btn--primary btn--block" href="/${seg(L.code)}/galaxy/">${UI.homeCta}</a>
+<div class="page-head page-head--hero">
+${heroInner(L.code, { extra: `\n<a class="btn btn--primary btn--block" href="/${seg(L.code)}/galaxy/">${UI.homeCta}</a>` })}
 </div>
 ${homeShowcase()}
 <div class="cats">

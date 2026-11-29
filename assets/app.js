@@ -12,25 +12,26 @@
  *
  * 진행 상황과 글씨 크기는 이 기기의 localStorage 에만 저장한다(서버로 보내지 않음).
  */
-import { CATEGORIES } from '../data/categories.js?v=20261129.1030';
-import { CHAPTERS, GROUPS, findLesson as findGalaxyLesson, allLessons } from '../data/galaxy/index.js?v=20261129.1030';
-import * as DIGITAL from '../data/digital/index.js?v=20261129.1030';
-import * as AI from '../data/ai/index.js?v=20261129.1030';
-import * as SCAM from '../data/scam/index.js?v=20261129.1030';
-import * as CREATIVE from '../data/creative/index.js?v=20261129.1030';
-import * as CAREER from '../data/career/index.js?v=20261129.1030';
+import { CATEGORIES } from '../data/categories.js?v=20261129.1130';
+import { CHAPTERS, GROUPS, findLesson as findGalaxyLesson, allLessons } from '../data/galaxy/index.js?v=20261129.1130';
+import * as DIGITAL from '../data/digital/index.js?v=20261129.1130';
+import * as AI from '../data/ai/index.js?v=20261129.1130';
+import * as SCAM from '../data/scam/index.js?v=20261129.1130';
+import * as CREATIVE from '../data/creative/index.js?v=20261129.1130';
+import * as CAREER from '../data/career/index.js?v=20261129.1130';
 /** 목차형 과정(생활 디지털 연습장·시니어 AI 교실): 주소 #/<키> */
-import * as KAKAO from '../data/kakaotalk/public.js?v=20261129.1030';
+import * as KAKAO from '../data/kakaotalk/public.js?v=20261129.1130';
 // 카카오톡 사용법: 국내 전용. 공개된(실제 화면·검수 완료) 수업만 카드가 있고 나머지는 ‘수업 준비 중’
 const COURSES = { kakaotalk: KAKAO, digital: DIGITAL, ai: AI, scam: SCAM, creative: CREATIVE, career: CAREER };
-import { BASE } from '../data/galaxy/helpers.js?v=20261129.1030';
-import { renderScreen } from './screens.js?v=20261129.1030';
-import { renderKakao } from './kakao-screens.js?v=20261129.1030';
-import { appInfo, appIconStandalone } from './apps.js?v=20261129.1030';
-import { speechText, stepWords, pickVoice, koreanVoices, voiceLabel, SPEECH } from './speech.js?v=20261129.1030';
-import { VERSION } from './version.js?v=20261129.1030';
-import { SERIES, MODELS, ONEUI, BASE_ONEUI, modelOf, seriesOf, deviceLabel, supportFor, SUPPORT_LABEL } from '../data/devices.js?v=20261129.1030';
-import { metaOf } from '../data/galaxy/meta.js?v=20261129.1030';
+import { BASE } from '../data/galaxy/helpers.js?v=20261129.1130';
+import { renderScreen } from './screens.js?v=20261129.1130';
+import { renderKakao } from './kakao-screens.js?v=20261129.1130';
+import { appInfo, appIconStandalone } from './apps.js?v=20261129.1130';
+import { speechText, stepWords, pickVoice, koreanVoices, voiceLabel, SPEECH } from './speech.js?v=20261129.1130';
+import { VERSION } from './version.js?v=20261129.1130';
+import { SERIES, MODELS, ONEUI, BASE_ONEUI, modelOf, seriesOf, deviceLabel, supportFor, SUPPORT_LABEL } from '../data/devices.js?v=20261129.1130';
+import { heroInner } from '../i18n/home-hero.js?v=20261129.1130';
+import { metaOf } from '../data/galaxy/meta.js?v=20261129.1130';
 
 const STORE_KEY = 'dojeon365.galaxy.v1';
 // 목차 구분별 분야 색(디자인 시스템): 기초 파랑, 생활 초록, 응용 보라, 고급 및 문제 해결 남색
@@ -112,15 +113,7 @@ function viewHome() {
   <section class="band home-band">
     <div class="band__in home-hero">
       <p class="numblock numblock--hero" aria-hidden="true"><small>한 번에</small><b>1</b><small>동작씩</small></p>
-      <div class="home-hero__body">
-        <h1 class="page__title rule-under">누구나 쉽게 배우는 휴대폰 사용법</h1>
-        <p class="home-hero__lead">무엇을 배워 볼까요? 천천히, 한 번에 한 가지씩 따라 하면 됩니다.</p>
-        <ul class="home-hero__marks">
-          <li><span class="chip-mark">무료</span><span>회원 가입 없이 모든 수업을 <em class="hl">무료</em>로 배워요</span></li>
-          <li><span class="chip-mark">그림</span><span>휴대폰 화면 그림을 보며 <em class="hl">한 단계씩</em> 따라 해요</span></li>
-          <li><span class="chip-mark">글씨</span><span>위에서 글씨를 <em class="hl">크게</em> 바꿀 수 있어요</span></li>
-        </ul>
-      </div>
+      <div class="home-hero__body">${heroInner('ko')}</div>
     </div>
   </section>
   <main class="page page--wide" id="main">

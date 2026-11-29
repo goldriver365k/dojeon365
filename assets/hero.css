@@ -1,0 +1,33 @@
+/* 첫 화면 상단 소개 영역 전용(슬로건·제목·소개·교육 특징 5가지).
+ * hero-* 클래스에만 적용되므로 아래 ‘배우고 싶은 교육을 고르세요’ 이하 영역에는 영향이 없다.
+ * 띠는 라이트·다크 모드 모두 어두운 색(--band)이라 글자색은 흰색 계열로 고정한다.
+ * --hero-u: 글씨 크기 버튼을 따라 커지는 기준 단위(한국어 앱 16px, 해외 페이지 18px 기준을 맞춤). */
+.home-band, .page-head--hero { --hero-u: 1rem; }
+.page-head--hero { --hero-u: .889rem; }
+@media (min-width: 64rem) { .page-head--hero { --hero-u: .842rem; } }
+.hero-slogan { margin: 0 0 calc(var(--hero-u) * .35); color: #ffd233; font-weight: 800; font-size: calc(var(--hero-u) * 1.125); line-height: 1.5; letter-spacing: -0.01em; }
+.home-band .hero-title, .page-head .hero-title {
+  margin: 0 0 calc(var(--hero-u) * .7); padding-bottom: .3em; width: fit-content; max-width: 100%;
+  border-bottom: 4px solid #22c55e; color: #ffffff;
+  font-size: clamp(calc(var(--hero-u) * 2), calc(var(--hero-u) * 1.5) + 1.6vw, calc(var(--hero-u) * 2.5));
+  font-weight: 900; line-height: 1.25; letter-spacing: -0.03em; text-wrap: balance;
+}
+.hero-intro { margin: 0 0 calc(var(--hero-u) * 1); max-width: 46rem; color: #e3eaf5; font-size: calc(var(--hero-u) * 1.1875); line-height: 1.6; text-wrap: pretty; }
+.hero-feats { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--hero-u) * 15)), 1fr)); gap: calc(var(--hero-u) * .5) calc(var(--hero-u) * .75); }
+.hero-feat { display: flex; align-items: flex-start; gap: calc(var(--hero-u) * .65); min-width: 0; padding: calc(var(--hero-u) * .6) calc(var(--hero-u) * .75); border-radius: 12px; background: rgb(255 255 255 / .06); border: 1px solid rgb(255 255 255 / .14); }
+.hero-feat__tile { flex: none; display: grid; place-items: center; width: calc(var(--hero-u) * 2.5); height: calc(var(--hero-u) * 2.5); border-radius: 10px; background: #15803d; color: #ffffff; }
+.hero-feat__ic { width: calc(var(--hero-u) * 1.4); height: calc(var(--hero-u) * 1.4); display: block; }
+.hero-feat__body { min-width: 0; line-height: 1.55; }
+.hero-feat__body b { display: block; color: #ffffff; font-size: calc(var(--hero-u) * 1.125); font-weight: 800; margin-bottom: 2px; }
+.hero-feat__body span { color: #e3eaf5; font-size: calc(var(--hero-u) * 1.0); }
+/* PC 넓은 화면: 다섯 가지를 한 줄에 */
+@media (min-width: 80rem) { .hero-feats { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+/* 상단 영역 높이 줄이기 */
+.home-band .band__in { padding-block: clamp(20px, 3vw, 36px); }
+.page-head--hero { padding-block: clamp(18px, 3vw, 34px) clamp(20px, 3.2vw, 36px); }
+.page-head--hero .btn--primary { margin-top: calc(var(--hero-u) * 1); }
+@media (max-width: 40rem) {
+  .home-band .numblock--hero { display: none; }
+  .hero-feat { padding: calc(var(--hero-u) * .45) calc(var(--hero-u) * .6); }
+  .hero-feat__tile { width: calc(var(--hero-u) * 2.2); height: calc(var(--hero-u) * 2.2); }
+}
