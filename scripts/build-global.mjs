@@ -21,6 +21,7 @@ import { deviceSection } from '../i18n/device-strings.js';
 import { applyEdits } from '../i18n/edits.js';
 import { UI_EXTRA, SEO } from '../i18n/ui-extra.js';
 import { buildKo, koLessonPath } from './build-ko.mjs';
+import { HOME_SEO as GLOBAL_HOME_SEO } from '../i18n/global-seo.js';
 
 /** Languages built here: every language in i18n/languages.js (except ko) that has a folder i18n/<code>/ with ui.js. en is x-default. */
 const CODES = LANGUAGES.map((l) => l.code).filter((c) => c !== 'ko' && existsSync(new URL(`../i18n/${c}/ui.js`, import.meta.url)));
@@ -76,6 +77,8 @@ function lessonAlternates(id) {
 const KO_EQUIV = { '': '/', 'galaxy/': '/learn/galaxy/', 'privacy/': '/privacy/', 'terms/': '/terms/' };
 /** 주소에 쓰는 언어 폴더 이름: 넷리파이는 대문자 주소를 소문자로 301 이동시키므로 처음부터 소문자(zh-Hans → zh-hans). hreflang 값은 그대로 */
 export const seg = (code) => code.toLowerCase();
+/** 첫 화면을 검색에 노출하는 언어: 공개 아이폰·WhatsApp 수업이 있을 때 */
+const homeIndexable = (c) => Boolean(IP_ALL?.[c]?.count || WA_ALL?.[c]?.count);
 const allLangs = (suffix) => ({ ...(KO_EQUIV[suffix] ? { ko: KO_EQUIV[suffix] } : {}), ...Object.fromEntries(Object.keys(LOCALES).map((c) => [c, `/${seg(c)}/${suffix}`])) });
 
 /* ---------- page parts (use the current language L) ---------- */
@@ -308,7 +311,9 @@ function homeShowcase() {
 function homePage() {
   const { UI } = L;
   const alternates = allLangs('');
-  return `${head({ title: `${UI.homeH1} | ${UI.brand}`, desc: UI.homeDesc, path: `/${seg(L.code)}/`, index: false, crumbs: null, alternates })}
+  // 언어별 첫 화면: 검수된 아이폰·WhatsApp 수업이 있으면 검색에 노출(그 수업들로 가는 입구)
+  const S = GLOBAL_HOME_SEO[L.code];
+  return `${head({ title: S?.title ?? `${UI.homeH1} | ${UI.brand}`, desc: S?.desc ?? UI.homeDesc, path: `/${seg(L.code)}/`, index: homeIndexable(L.code), crumbs: null, alternates })}
 <body>
 ${header()}
 <main class="page" id="main">
@@ -363,7 +368,7 @@ function ipLessonPage(ch, item) {
 <body>
 ${header()}
 <main class="page" id="main">
-${lessonMain(IP, item, { crumbs: crumbNav(crumbs), ui: UI, next: nx ? { href: ipPath(L.code, nx.slug), title: nx.title } : null })}
+${lessonMain(IP, item, { crumbs: crumbNav(crumbs), ui: UI, next: nx ? { href: ipPath(L.code, nx.slug), title: nx.title } : null, related: { title: ch.title, items: open.filter((x) => x.id !== item.id).map((x) => ({ href: ipPath(L.code, x.slug), title: x.title })) } })}
 ${footer(false, alternates, IP.text.disclaimer)}
 </body>
 </html>
@@ -659,6 +664,7 @@ export function build() {
     rmSync(new URL(`../${seg(code)}/`, import.meta.url), { recursive: true, force: true });
     const groups = globalLessons(code);
     out(`/${seg(code)}/`, homePage());
+    if (homeIndexable(code)) waSitemap.push({ path: `/${seg(code)}/`, alts: { ko: '/', ...Object.fromEntries(Object.keys(LOCALES).filter(homeIndexable).map((c) => [c, `/${seg(c)}/`])) } });
     out(`/${seg(code)}/galaxy/`, galaxyIndex(groups));
     out(`/${seg(code)}/privacy/`, privacyPage());
     out(`/${seg(code)}/terms/`, termsPage());

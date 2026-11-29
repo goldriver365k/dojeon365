@@ -12,25 +12,25 @@
  *
  * 진행 상황과 글씨 크기는 이 기기의 localStorage 에만 저장한다(서버로 보내지 않음).
  */
-import { CATEGORIES } from '../data/categories.js?v=20261129.0719';
-import { CHAPTERS, GROUPS, findLesson as findGalaxyLesson, allLessons } from '../data/galaxy/index.js?v=20261129.0719';
-import * as DIGITAL from '../data/digital/index.js?v=20261129.0719';
-import * as AI from '../data/ai/index.js?v=20261129.0719';
-import * as SCAM from '../data/scam/index.js?v=20261129.0719';
-import * as CREATIVE from '../data/creative/index.js?v=20261129.0719';
-import * as CAREER from '../data/career/index.js?v=20261129.0719';
+import { CATEGORIES } from '../data/categories.js?v=20261129.0741';
+import { CHAPTERS, GROUPS, findLesson as findGalaxyLesson, allLessons } from '../data/galaxy/index.js?v=20261129.0741';
+import * as DIGITAL from '../data/digital/index.js?v=20261129.0741';
+import * as AI from '../data/ai/index.js?v=20261129.0741';
+import * as SCAM from '../data/scam/index.js?v=20261129.0741';
+import * as CREATIVE from '../data/creative/index.js?v=20261129.0741';
+import * as CAREER from '../data/career/index.js?v=20261129.0741';
 /** 목차형 과정(생활 디지털 연습장·시니어 AI 교실): 주소 #/<키> */
-import * as KAKAO from '../data/kakaotalk/public.js?v=20261129.0719';
+import * as KAKAO from '../data/kakaotalk/public.js?v=20261129.0741';
 // 카카오톡 사용법: 국내 전용. 공개된(실제 화면·검수 완료) 수업만 카드가 있고 나머지는 ‘수업 준비 중’
 const COURSES = { kakaotalk: KAKAO, digital: DIGITAL, ai: AI, scam: SCAM, creative: CREATIVE, career: CAREER };
-import { BASE } from '../data/galaxy/helpers.js?v=20261129.0719';
-import { renderScreen } from './screens.js?v=20261129.0719';
-import { renderKakao } from './kakao-screens.js?v=20261129.0719';
-import { appInfo, appIconStandalone } from './apps.js?v=20261129.0719';
-import { speechText, stepWords, pickVoice, koreanVoices, voiceLabel, SPEECH } from './speech.js?v=20261129.0719';
-import { VERSION } from './version.js?v=20261129.0719';
-import { SERIES, MODELS, ONEUI, BASE_ONEUI, modelOf, seriesOf, deviceLabel, supportFor, SUPPORT_LABEL } from '../data/devices.js?v=20261129.0719';
-import { metaOf } from '../data/galaxy/meta.js?v=20261129.0719';
+import { BASE } from '../data/galaxy/helpers.js?v=20261129.0741';
+import { renderScreen } from './screens.js?v=20261129.0741';
+import { renderKakao } from './kakao-screens.js?v=20261129.0741';
+import { appInfo, appIconStandalone } from './apps.js?v=20261129.0741';
+import { speechText, stepWords, pickVoice, koreanVoices, voiceLabel, SPEECH } from './speech.js?v=20261129.0741';
+import { VERSION } from './version.js?v=20261129.0741';
+import { SERIES, MODELS, ONEUI, BASE_ONEUI, modelOf, seriesOf, deviceLabel, supportFor, SUPPORT_LABEL } from '../data/devices.js?v=20261129.0741';
+import { metaOf } from '../data/galaxy/meta.js?v=20261129.0741';
 
 const STORE_KEY = 'dojeon365.galaxy.v1';
 // 목차 구분별 분야 색(디자인 시스템): 기초 파랑, 생활 초록, 응용 보라, 고급 및 문제 해결 남색
@@ -94,11 +94,11 @@ function topbar({ back, backLabel = '뒤로', title = '' } = {}) {
 /* ---------- 화면: 홈 ---------- */
 
 function viewHome() {
-  document.title = 'DigiStep365 | 어르신 무료 휴대폰 교실 · 갤럭시 사용법';
+  document.title = '휴대폰 사용법 | 갤럭시·아이폰·카카오톡 사용법 | DigiStep365';
   return `${topbar()}
   <main class="page" id="main">
-    <h1 class="page__title">무엇을 배워 볼까요?</h1>
-    <p class="lead">천천히, 한 번에 한 가지씩 따라 하면 됩니다.</p>
+    <h1 class="page__title">누구나 쉽게 배우는 휴대폰 사용법</h1>
+    <p class="lead">무엇을 배워 볼까요? 천천히, 한 번에 한 가지씩 따라 하면 됩니다.</p>
     <ul class="cat-list">
       ${CATEGORIES.map((c, i) => `<li>
         <a class="cat ${HOME_CAT[c.id] ?? 'cat-1'} ${c.ready ? '' : 'cat--soon'}" href="${c.ready ? c.href : `#/soon/${c.id}`}">
@@ -107,6 +107,7 @@ function viewHome() {
           ${ICON.chev}
         </a></li>`).join('')}
     </ul>
+    <p class="home-about">DigiStep365는 갤럭시, 아이폰, 카카오톡 등 스마트폰 사용법을 누구나 쉽게 배울 수 있는 무료 디지털 교육 플랫폼입니다. 휴대폰 기초 사용법부터 사진 보내기, 인터넷 검색, 생활 앱, 인공지능 활용까지 단계별로 배울 수 있습니다.</p>
     <p class="version">버전 ${esc(VERSION)} · 화면이 예전과 같으면 새로고침해 주세요.</p>
   </main>`;
 }

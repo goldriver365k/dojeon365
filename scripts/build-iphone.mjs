@@ -321,7 +321,7 @@ export const HOME_VARIANT = { ko: '홈 버튼이 있는 아이폰(SE·8 이전)'
  * @param course iphoneCourse(lang)  @param item course lesson ({ src: catalog lesson })
  * @param ctx { crumbs, ui: { stepOf, restart, all, finished, nextLesson, sources, reviewed, prev, listen, next, done, stepsNav }, next: { href, title } | null }
  */
-export function lessonMain(course, item, { crumbs, ui, next }) {
+export function lessonMain(course, item, { crumbs, ui, next, related }) {
   const l = item.src; const lang = course.lang; const en = lang === 'en'; const t = ipTr(lang);
   const view = (s) => {
     if (t) { const text = t.step(s.textEn) ?? s.textEn; return { text, img: { ...s.imageEn, alt: fmt(t.get('@alt') ?? '{x}', { x: text }) }, hint: '', targetKey: s.targetKey, action: s.action }; }
@@ -352,6 +352,7 @@ ${caution ? `<p class="step__note">${esc(caution)}</p>` : ''}
   <p>${esc(l.iphoneModel)} · iOS ${esc(l.ios)} · ${ui.reviewed}: ${esc(l.lastChecked)}</p>
   <ul>${(l.sources ?? []).map((x) => `<li><a href="${esc(x.url)}" rel="noopener" target="_blank">${esc(x.label)}</a></li>`).join('')}</ul>
 </details>
+${related && related.items.length ? `<section class="popular"><h2>${esc(related.title)}</h2><ul class="lessons">${related.items.map((x) => `<li><a href="${x.href}">${esc(x.title)}</a></li>`).join('')}</ul></section>` : ''}
 </main>
 <nav class="bar" aria-label="${ui.stepsNav}" hidden>
   <button type="button" class="btn" data-prev>${ui.prev}</button>

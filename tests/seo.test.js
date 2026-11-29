@@ -89,12 +89,14 @@ test('Search Console 코드·GA4 ID 정리: 태그째 붙여 넣어도 되고, �
 test('검색어: 핵심 검색어가 실제 내용과 맞는 페이지의 제목·설명에 들어 있다(meta keywords 없음)', () => {
   const td = (p) => { const h = read(p); return `${h.match(/<title>([^<]+)/)[1]} ${h.match(/<meta name="description" content="([^"]+)"/)[1]}`; };
   const expect = {
-    '/': ['스마트폰', '어르신', '갤럭시 사용법', '카카오톡', '키오스크', '챗GPT', '보이스피싱', '50대'],
-    '/learn/': ['시니어 스마트폰 교육', '무료 스마트폰 교육', '재취업', '창업'],
-    '/learn/galaxy/': ['갤럭시 사용법', '삼성 스마트폰', '사용설명서', '휴대폰 사용법'],
-    '/learn/scam/': ['보이스피싱 예방', '스미싱'],
-    '/learn/digital/': ['키오스크 사용법', '모바일뱅킹'],
-    '/learn/ai/': ['챗GPT', 'Gemini', 'AI 교육'],
+    '/': ['휴대폰 사용법', '스마트폰 사용법', '갤럭시 사용법', '아이폰 사용법', '카카오톡 사용법', '키오스크', '챗GPT', '시니어'],
+    '/learn/': ['시니어 스마트폰 교육', '휴대폰 배우기', '재취업', '창업'],
+    '/learn/galaxy/': ['갤럭시 사용법', '삼성 휴대폰 사용설명서', '휴대폰 사용법'],
+    '/learn/iphone/': ['아이폰 사용법', '아이폰 사용설명서', '초보자'],
+    '/learn/kakaotalk/': ['카카오톡 사용법', '카톡 설치', '사진 보내기'],
+    '/learn/scam/': ['보이스피싱 예방법', '스미싱'],
+    '/learn/digital/': ['스마트폰 활용법', '생활 앱 사용방법', '키오스크', '모바일뱅킹'],
+    '/learn/ai/': ['챗GPT 사용법', 'Gemini', 'AI 교육'],
     '/learn/creative/': ['스마트폰 사진 잘 찍는 법', '영상'],
     '/learn/career/': ['시니어 재취업', '창업', '노인일자리'],
     '/learn/galaxy/g13-install/': ['카카오톡 사용법'],
@@ -130,4 +132,19 @@ test('첫 화면·정책·갤럭시 목록은 19개 언어와 hreflang으로 서
       assert.ok(read(`/${code.toLowerCase()}/${sub}`).includes(`href="${SITE}${p}"`), `${code} → ${p}`);
     }
   }
+});
+
+test('언어별 첫 화면은 검색에 노출되고(사이트맵 포함) 고유 제목을 가진다 · 404는 검색 제외', () => {
+  const titles = new Set();
+  for (const c of ['en', 'es', 'ja', 'ar', 'bn']) {
+    const h = read(`/${c}/`);
+    assert.doesNotMatch(h, /name="robots" content="noindex/, c);
+    assert.ok(locs.includes(`/${c}/`), `sitemap /${c}/`);
+    titles.add(h.match(/<title>([^<]+)/)[1]);
+  }
+  assert.equal(titles.size, 5);
+  assert.match(read('/en/'), /<title>How to Use a Smartphone \| Galaxy, iPhone &amp; WhatsApp \| DigiStep365<\/title>/);
+  const nf = readFileSync(new URL('../404.html', import.meta.url), 'utf8');
+  assert.match(nf, /name="robots" content="noindex/);
+  assert.doesNotMatch(nf, /rel="canonical"/);
 });

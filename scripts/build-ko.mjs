@@ -228,7 +228,7 @@ function coursePage(course) {
 ${header()}
 <main class="page" id="main">
 ${crumbNav(crumbs)}
-<h1>${esc(course.title)}</h1>
+<h1>${esc(S.h1 ?? course.title)}</h1>
 <p class="lead">${esc(course.lead || course.desc)}</p>
 <a class="btn btn--primary btn--block" href="/#/${course.key}">연습 화면으로 시작하기</a>
 <section class="seo-intro"><h2>${esc(S.h2)}</h2><p>${esc(S.intro(total, course.chapters.length))}</p></section>
@@ -256,7 +256,7 @@ function hubPage() {
 ${header()}
 <main class="page" id="main">
 ${crumbNav(crumbs)}
-<h1>모든 수업 한눈에</h1>
+<h1>${esc(HUB_SEO.h1)}</h1>
 <p class="lead">수업 ${total}개를 글과 그림으로 볼 수 있어요. 따라 하기는 ‘연습 화면’에서 한 단계씩 해요.</p>
 <a class="btn btn--primary btn--block" href="/">연습 화면 처음으로</a>
 <section class="seo-intro"><h2>${esc(HUB_SEO.h2)}</h2><p>${esc(HUB_SEO.intro)}</p></section>
@@ -346,8 +346,8 @@ function ipKoLanding(ip, enOpen) {
   const path = '/learn/iphone/';
   const crumbs = [['처음 화면', '/'], ['모든 수업', '/learn/'], [ip.text.title, path]];
   const alternates = ip.count && enOpen('') ? { en: '/en/iphone/' } : {};
-  const desc = `${ip.text.title}: ${ip.text.sub}. 아이폰 전원 켜기, 전화·문자, 사진, 글자 크게, Siri까지 ${ip.total}가지 사용법을 실제 화면으로 한 단계씩 배워요.`.slice(0, 158);
-  return `${head({ title: `${ip.text.title} — ${ip.text.sub} | DigiStep365`, desc, path, crumbs, alternates, index: ip.count > 0 })}
+  const desc = `초보자를 위한 아이폰 사용설명서: 아이폰 전원 켜기, 전화·문자, 화면 캡처, 사진 보내기, 글씨 크게 하기, 와이파이, Siri까지 아이폰 사용법 ${ip.total}가지를 그림으로 한 단계씩 배워요.`.slice(0, 158);
+  return `${head({ title: '아이폰 사용법 – 초보자를 위한 아이폰 사용설명서 | DigiStep365', desc, path, crumbs, alternates, index: ip.count > 0 })}
 <body>
 ${header()}
 <main class="page" id="main">
@@ -358,18 +358,20 @@ ${ipFooter()}
 </html>
 `;
 }
+/** 아이폰 수업 검색 제목: 제목에 ‘아이폰’이 이미 있으면 다시 붙이지 않는다 */
+const ipName = (t) => (/아이폰|iPhone/.test(t) ? t : `아이폰 ${t}`);
 function ipKoLesson(ip, ch, item, enOpen) {
   const path = `/learn/iphone/${item.slug}/`;
   const crumbs = [['처음 화면', '/'], ['모든 수업', '/learn/'], [ip.text.title, '/learn/iphone/'], [ch.title, `/learn/iphone/#c${two(ch.num)}`], [item.title, path]];
   const open = ch.lessons.filter((x) => x.open); const nx = open[open.findIndex((x) => x.id === item.id) + 1];
   const alternates = enOpen(item.slug) ? { en: `/en/iphone/${item.slug}/` } : {};
   const desc = ipLessonDesc(ip, item);
-  const ld = { '@type': 'LearningResource', name: `아이폰 ${item.title}`, description: desc, url: `${SITE_URL}${path}`, inLanguage: 'ko', isAccessibleForFree: true, learningResourceType: '단계별 실제 화면 안내', teaches: '아이폰 사용법', provider: { '@type': 'Organization', name: 'DigiStep365', url: `${SITE_URL}/` } };
-  return `${head({ title: `아이폰 ${item.title} — 실제 화면으로 쉽게 | DigiStep365`, desc, path, crumbs, alternates, ld })}
+  const ld = { '@type': 'LearningResource', name: ipName(item.title), description: desc, url: `${SITE_URL}${path}`, inLanguage: 'ko', isAccessibleForFree: true, learningResourceType: '단계별 그림 안내', teaches: '아이폰 사용법', provider: { '@type': 'Organization', name: 'DigiStep365', url: `${SITE_URL}/` } };
+  return `${head({ title: `${ipName(item.title)} — 그림으로 쉽게 | DigiStep365`, desc, path, crumbs, alternates, ld })}
 <body>
 ${header()}
 <main class="page" id="main">
-${lessonMain(ip, item, { crumbs: crumbNav(crumbs), ui: IP_UI, next: nx ? { href: `/learn/iphone/${nx.slug}/`, title: nx.title } : null })}
+${lessonMain(ip, item, { crumbs: crumbNav(crumbs), ui: IP_UI, next: nx ? { href: `/learn/iphone/${nx.slug}/`, title: nx.title } : null, related: { title: `같은 목차의 수업: ${ch.title}`, items: open.filter((x) => x.id !== item.id).map((x) => ({ href: `/learn/iphone/${x.slug}/`, title: x.title })) } })}
 ${ipFooter()}
 </body>
 </html>
@@ -398,8 +400,9 @@ export function updateKoIndex() {
   html = html.replace(/<!-- seo:start[\s\S]*?<!-- seo:end -->|(?=<meta name="theme-color")/, `${seo}\n`).replace(/\n\n<meta name="theme-color"/, '\n<meta name="theme-color"');
   html = html.replace(/(<meta http-equiv="Content-Security-Policy" content=")([^"]+)(")/, (m, a, c, b) => a + koCsp(c.replace(/ https:\/\/[^ ;]+/g, '').replace("connect-src 'self'", "connect-src 'none'")) + b);
   const ssr = `<div id="app"><!-- ssr:start -->
-<div class="ssr"><h1>DigiStep365 어르신 무료 스마트폰 교육</h1>
-<p>스마트폰 사용법을 처음 배우는 50대·60대·70대와 어르신을 위해 갤럭시 사용법, 카카오톡·키오스크, 챗GPT, 보이스피싱 예방까지 수업 ${total}개를 그림을 보며 한 단계씩 따라 해요.</p>
+<div class="ssr"><h1>${esc(HOME_SEO.h1)}</h1>
+<p>${esc(HOME_SEO.about)}</p>
+<p>갤럭시 사용법, 아이폰 사용법, 카카오톡·키오스크, 챗GPT, 보이스피싱 예방까지 수업 ${total}개를 그림을 보며 한 단계씩 따라 해요.</p>
 <h2>배울 수 있는 과정</h2>
 <ul>${KO_COURSES.map((c) => `<li><a href="/learn/${c.key}/">${esc(c.title)}</a> — ${esc(c.desc)} (수업 ${c.chapters.reduce((a, ch) => a + ch.lessons.length, 0)}개)</li>`).join('')}<li><a href="/learn/iphone/">아이폰 사용법</a> — 처음부터 하나씩 쉽게 배우는 아이폰</li></ul>
 <noscript><p>연습 화면은 자바스크립트를 켜야 볼 수 있어요. 위 과정을 누르면 수업을 글과 그림으로 볼 수 있어요.</p></noscript></div>
@@ -414,6 +417,30 @@ export function updateKoIndex() {
   writeFileSync(f, html);
 }
 
+
+/** 없는 주소(404): Netlify가 /404.html을 404 상태로 보여 준다. 검색 제외, 주요 과정으로 가는 길 안내 */
+function notFoundPage() {
+  const page = `${head({ title: '페이지를 찾을 수 없어요 | DigiStep365', desc: '주소가 바뀌었거나 없는 페이지예요. 휴대폰 사용법 수업 목록에서 다시 찾아보세요.', path: '/404.html', crumbs: null, index: false })}
+<body>
+${header()}
+<main class="page" id="main">
+<h1>페이지를 찾을 수 없어요</h1>
+<p class="lead">주소가 바뀌었거나 없는 페이지예요. 아래에서 배우고 싶은 수업을 골라 주세요.</p>
+<a class="btn btn--primary btn--block" href="/">처음 화면으로 가기</a>
+<section class="popular"><h2>휴대폰 사용법 수업</h2><ul class="lessons">
+<li><a href="/learn/galaxy/">갤럭시 사용법</a></li>
+<li><a href="/learn/iphone/">아이폰 사용법</a></li>
+${KO_COURSES.filter((c) => c.key !== 'galaxy').map((c) => `<li><a href="/learn/${c.key}/">${esc(COURSE_SEO[c.key]?.h1 ?? c.title)}</a></li>`).join('\n')}
+<li><a href="/learn/">모든 수업 한눈에</a></li>
+</ul></section>
+<p lang="en"><a href="/en/">English: How to use a smartphone</a></p>
+</main>
+${koFooter()}
+</body>
+</html>
+`;
+  return page.replace(/<link rel="canonical"[^>]*>\n/, '').replace(/<meta property="og:url"[^>]*>\n/, '');
+}
 /**
  * 국내 정적 페이지를 모두 만든다.
  * @param {{version:string, alternatesFor:(id:string)=>Record<string,string>}} opt  alternatesFor: 갤럭시 수업의 해외 언어 주소
@@ -430,6 +457,7 @@ export function buildKo({ version, alternatesFor }) {
   out('/privacy/', privacyPage()); paths.push({ path: '/privacy/' });
   out('/terms/', termsPage()); paths.push({ path: '/terms/' });
   updateKoIndex();
+  writeFileSync(new URL('../404.html', import.meta.url), notFoundPage());
   // 아이폰 사용법: 과정 첫 화면은 늘, 수업은 공개된 것만. 공개 수업이 없으면 첫 화면은 검색 제외(사이트맵에도 넣지 않음)
   const ip = { ...iphoneCourse('ko'), version };
   const ipEn = iphoneCourse('en');
