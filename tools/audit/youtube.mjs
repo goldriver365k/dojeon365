@@ -16,10 +16,10 @@ for (const [size, vp] of Object.entries(SIZES)) {
   // 1. Korean home: YouTube card last, same design as the others
   await p.goto(`${BASE}/`); await p.waitForSelector('.cat');
   const cards = await p.locator('.cat-grid .cat').evaluateAll((els) => els.map((e) => ({ t: e.textContent, h: e.getAttribute('href'), w: Math.round(e.getBoundingClientRect().width), cls: e.className })));
-  const yt = cards.at(-1);
-  check(`${size}: 한국어 홈 마지막 메뉴 = 유튜브 사용법`, yt?.t.includes('유튜브 사용법') && yt.t.includes('음악 듣기, 동영상 보기부터'), yt?.t);
-  check(`${size}: 유튜브 카드 크기·모양 = 다른 카드와 같음`, cards.slice(0, -1).some((c) => c.w === yt.w) && yt.cls.split(' ')[0] === cards[0].cls.split(' ')[0], `${yt.w}px`);
-  await p.locator('.cat-grid .cat').last().click();
+  const yt = cards[3];
+  check(`${size}: 한국어 홈 4번째 메뉴 = 유튜브 사용법`, yt?.t.includes('유튜브 사용법') && yt.t.includes('음악 듣기, 동영상 보기부터'), yt?.t);
+  check(`${size}: 유튜브 카드 크기·모양 = 다른 카드와 같음`, cards.filter((_, i) => i !== 3).some((c) => c.w === yt.w) && yt.cls.split(' ')[0] === cards[0].cls.split(' ')[0], `${yt.w}px`);
+  await p.locator('.cat-grid .cat').nth(3).click();
   await p.waitForURL(/\/learn\/youtube\/$/);
   check(`${size}: 카드 → 전체 목차`, (await p.locator('.cat h3').count()) === 20, await p.locator('.cat h3').count());
   check(`${size}: 목차 수업 링크 100개`, (await p.locator('.lessons a[href^="/learn/youtube/"]').count()) === 100);

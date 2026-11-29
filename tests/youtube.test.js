@@ -69,10 +69,10 @@ test('공유 수업: 한국어는 카카오톡, 해외는 WhatsApp', () => {
   assert.match(step('es').text, /WhatsApp/);
 });
 
-test('한국어 첫 화면 메뉴: 기존 메뉴 뒤에 “유튜브 사용법” 하나만 추가', () => {
-  assert.equal(CATEGORIES.at(-1).id, 'youtube');
-  assert.equal(CATEGORIES.at(-1).title, '유튜브 사용법');
-  assert.equal(CATEGORIES.at(-1).desc, '음악 듣기, 동영상 보기부터 나만의 유튜브 채널 만들기까지');
+test('한국어 첫 화면 메뉴: 4번째에 “유튜브 사용법” 하나만 추가', () => {
+  assert.equal(CATEGORIES[3].id, 'youtube');
+  assert.equal(CATEGORIES[3].title, '유튜브 사용법');
+  assert.equal(CATEGORIES[3].desc, '음악 듣기, 동영상 보기부터 나만의 유튜브 채널 만들기까지');
   assert.equal(CATEGORIES.filter((c) => c.id === 'youtube').length, 1);
   assert.match(read('assets/app.js'), /youtube: LU\(/);
 });

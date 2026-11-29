@@ -1,2 +1,2 @@
 /** 배포 버전(scripts/bump-version.mjs 가 적음) */
-export const VERSION = '20261129.1444';
+export const VERSION = '20261129.2046';

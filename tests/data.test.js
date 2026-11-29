@@ -19,7 +19,7 @@ const TWO_ACTIONS = /(열고|누르고|적고|고르고|켜고|끄고|밀고|들
 
 test('홈 카테고리 8개: 갤럭시 → 아이폰 → 카카오톡(국내 전용) 순서', () => {
   assert.equal(CATEGORIES.length, 9);
-  assert.equal(CATEGORIES[8].href, '/learn/youtube/');
+  assert.equal(CATEGORIES[3].href, '/learn/youtube/');
   assert.equal(CATEGORIES[1].href, '/learn/iphone/');
   assert.equal(CATEGORIES[2].href, '#/kakaotalk');
   assert.equal(CATEGORIES[0].title, '갤럭시 휴대폰 사용방법');
@@ -131,8 +131,8 @@ test('시니어 AI 교실: 목차·수업 id·출처·카드', () => {
   });
 });
 
-test('전화 사기 예방 교실: 홈 4번째 큰 카테고리, 목차·수업', () => {
-  assert.equal(CATEGORIES[3].href, '#/scam');
+test('전화 사기 예방 교실: 홈 5번째 큰 카테고리(유튜브 다음), 목차·수업', () => {
+  assert.equal(CATEGORIES[4].href, '#/scam');
   assert.ok(SCAM.CHAPTERS.length >= 5);
   const ids = new Set([...allLessons(), ...DIGITAL.allLessons(), ...AI.allLessons()].map((e) => e.lesson.id));
   SCAM.CHAPTERS.forEach((ch, i) => {

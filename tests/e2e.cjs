@@ -56,7 +56,7 @@ async function main() {
   await go('#/');
   const cats = await page.locator('.cat').allTextContents();
   check('홈 카테고리 9개(유튜브 추가)', cats.length === 9, cats.length);
-  check('마지막 카테고리 = 유튜브 사용법', cats[8]?.includes('유튜브 사용법'), cats[8]);
+  check('4번째 카테고리 = 유튜브 사용법', cats[3]?.includes('유튜브 사용법'), cats[3]);
   check('첫 카테고리 = 갤럭시 휴대폰 사용방법', cats[0]?.includes('갤럭시 휴대폰 사용방법'), cats[0]);
   await shot('01-home-360');
   await page.locator('.cat').first().click();
