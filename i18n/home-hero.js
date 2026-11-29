@@ -266,3 +266,52 @@ export function heroInner(lang, { extra = '' } = {}) {
 ${h.feats.map(([label, text], i) => `  <li class="hero-feat"><span class="hero-feat__tile">${HERO_ICONS[i]}</span><span class="hero-feat__body"><b>${esc(label)}</b> <span>${esc(text)}</span></span></li>`).join('\n')}
 </ul>${extra}`;
 }
+
+// 해외 첫 화면: 한국어 첫 화면과 같은 구성(숫자 블록 + ‘배우고 싶은 교육을 고르세요’ + 과정 카드).
+// 해외에 있는 과정은 갤럭시·아이폰·WhatsApp 세 가지뿐이다. 아이폰·WhatsApp 카드 제목은 각 과정 페이지 제목을 그대로 쓴다.
+// num: 숫자 블록 위·아래 글(한국어 ‘한 번에 / 1 / 동작씩’)
+export const HOME_CARDS = {
+  en: { num: ['Just', 'step at a time'], choose: 'Choose what you want to learn', galaxy: ['How to Use Samsung Galaxy', 'From turning it on to sending photos and fixing problems'], iphone: 'From turning it on to calls, photos, bigger text and Siri', wa: 'Messages, photos, voice and video calls, and groups' },
+  es: { num: ['Solo', 'paso a la vez'], choose: 'Elige lo que quieres aprender', galaxy: ['Cómo usar Samsung Galaxy', 'Desde encenderlo hasta enviar fotos y resolver problemas'], iphone: 'Desde encenderlo hasta llamadas, fotos, letra grande y Siri', wa: 'Mensajes, fotos, llamadas de voz y video, y grupos' },
+  pt: { num: ['Só', 'passo por vez'], choose: 'Escolha o que quer aprender', galaxy: ['Como usar Samsung Galaxy', 'De ligar o celular a enviar fotos e resolver problemas'], iphone: 'De ligar o iPhone a ligações, fotos, letra grande e Siri', wa: 'Mensagens, fotos, chamadas de voz e vídeo, e grupos' },
+  de: { num: ['Nur', 'Schritt auf einmal'], choose: 'Wählen Sie, was Sie lernen möchten', galaxy: ['Samsung Galaxy bedienen', 'Vom Einschalten bis zum Fotos senden und Probleme lösen'], iphone: 'Vom Einschalten bis zu Anrufen, Fotos, großer Schrift und Siri', wa: 'Nachrichten, Fotos, Sprach- und Videoanrufe und Gruppen' },
+  fr: { num: ['Juste', 'étape à la fois'], choose: 'Choisissez ce que vous voulez apprendre', galaxy: ['Utiliser un Samsung Galaxy', 'De l’allumage à l’envoi de photos et à la résolution de problèmes'], iphone: 'De l’allumage aux appels, photos, gros caractères et Siri', wa: 'Messages, photos, appels vocaux et vidéo, et groupes' },
+  hi: { num: ['एक बार में', 'कदम'], choose: 'आप क्या सीखना चाहते हैं, चुनें', galaxy: ['Samsung Galaxy कैसे चलाएं', 'फ़ोन चालू करने से लेकर फ़ोटो भेजने और समस्याएँ सुलझाने तक'], iphone: 'चालू करने से लेकर कॉल, फ़ोटो, बड़े अक्षर और Siri तक', wa: 'संदेश, फ़ोटो, वॉइस और वीडियो कॉल, और ग्रुप' },
+  id: { num: ['Hanya', 'langkah sekali'], choose: 'Pilih yang ingin Anda pelajari', galaxy: ['Cara Menggunakan Samsung Galaxy', 'Dari menyalakan HP sampai mengirim foto dan mengatasi masalah'], iphone: 'Dari menyalakan iPhone sampai telepon, foto, huruf besar, dan Siri', wa: 'Pesan, foto, panggilan suara dan video, serta grup' },
+  vi: { num: ['Mỗi lần', 'bước'], choose: 'Chọn điều bạn muốn học', galaxy: ['Cách dùng Samsung Galaxy', 'Từ bật máy đến gửi ảnh và khắc phục sự cố'], iphone: 'Từ bật máy đến gọi điện, ảnh, chữ lớn và Siri', wa: 'Tin nhắn, ảnh, gọi thoại và gọi video, và nhóm' },
+  th: { num: ['ครั้งละ', 'ขั้นตอน'], choose: 'เลือกสิ่งที่อยากเรียน', galaxy: ['วิธีใช้ Samsung Galaxy', 'ตั้งแต่เปิดเครื่อง ส่งรูป ไปจนถึงแก้ปัญหา'], iphone: 'ตั้งแต่เปิดเครื่อง โทร รูปภาพ ตัวอักษรใหญ่ ไปจนถึง Siri', wa: 'ข้อความ รูปภาพ โทรด้วยเสียงและวิดีโอ และกลุ่ม' },
+  ja: { num: ['一度に', 'ステップ'], choose: '学びたいものを選んでください', galaxy: ['Galaxyの使い方', '電源の入れ方から写真の送り方、困ったときの対処まで'], iphone: '電源の入れ方から電話、写真、大きな文字、Siriまで', wa: 'メッセージ、写真、音声・ビデオ通話、グループ' },
+  'zh-Hans': { num: ['每次', '步'], choose: '选择你想学的内容', galaxy: ['三星 Galaxy 使用方法', '从开机到发送照片、解决问题'], iphone: '从开机到打电话、照片、大字体和 Siri', wa: '消息、照片、语音和视频通话以及群组' },
+  'zh-Hant': { num: ['每次', '步'], choose: '選擇你想學的內容', galaxy: ['三星 Galaxy 使用方法', '從開機到傳送照片、解決問題'], iphone: '從開機到打電話、照片、大字體和 Siri', wa: '訊息、照片、語音和視訊通話以及群組' },
+  it: { num: ['Solo', 'passo alla volta'], choose: 'Scegli cosa vuoi imparare', galaxy: ['Come usare Samsung Galaxy', 'Dall’accensione all’invio di foto e alla soluzione dei problemi'], iphone: 'Dall’accensione a chiamate, foto, testo grande e Siri', wa: 'Messaggi, foto, chiamate vocali e video, e gruppi' },
+  ar: { num: ['خطوة', 'في كل مرة'], choose: 'اختر ما تريد تعلّمه', galaxy: ['طريقة استخدام Samsung Galaxy', 'من تشغيل الهاتف إلى إرسال الصور وحل المشكلات'], iphone: 'من التشغيل إلى المكالمات والصور والخط الكبير وSiri', wa: 'الرسائل والصور والمكالمات الصوتية والمرئية والمجموعات' },
+  ru: { num: ['По', 'шагу за раз'], choose: 'Выберите, чему хотите научиться', galaxy: ['Как пользоваться Samsung Galaxy', 'От включения до отправки фото и решения проблем'], iphone: 'От включения до звонков, фото, крупного шрифта и Siri', wa: 'Сообщения, фото, аудио- и видеозвонки, группы' },
+  tr: { num: ['Her seferde', 'adım'], choose: 'Öğrenmek istediğinizi seçin', galaxy: ['Samsung Galaxy Nasıl Kullanılır', 'Açmaktan fotoğraf göndermeye ve sorun çözmeye kadar'], iphone: 'Açmaktan aramalara, fotoğraflara, büyük yazıya ve Siri’ye kadar', wa: 'Mesajlar, fotoğraflar, sesli ve görüntülü aramalar ve gruplar' },
+  ms: { num: ['Hanya', 'langkah sekali'], choose: 'Pilih apa yang anda mahu pelajari', galaxy: ['Cara Guna Samsung Galaxy', 'Dari menghidupkan telefon hingga menghantar foto dan menyelesaikan masalah'], iphone: 'Dari menghidupkan iPhone hingga panggilan, foto, tulisan besar dan Siri', wa: 'Mesej, foto, panggilan suara dan video, serta kumpulan' },
+  fil: { num: ['Bawat beses', 'hakbang'], choose: 'Piliin ang gusto mong matutunan', galaxy: ['Paano Gamitin ang Samsung Galaxy', 'Mula sa pag-on hanggang sa pagpapadala ng larawan at pag-aayos ng problema'], iphone: 'Mula sa pag-on hanggang sa tawag, larawan, malaking letra at Siri', wa: 'Mensahe, larawan, voice at video call, at mga grupo' },
+  bn: { num: ['একবারে', 'ধাপ'], choose: 'কী শিখতে চান, বেছে নিন', galaxy: ['Samsung Galaxy কীভাবে চালাবেন', 'চালু করা থেকে ছবি পাঠানো আর সমস্যা সমাধান পর্যন্ত'], iphone: 'চালু করা থেকে কল, ছবি, বড় লেখা আর Siri পর্যন্ত', wa: 'মেসেজ, ছবি, ভয়েস ও ভিডিও কল, আর গ্রুপ' },
+};
+
+// 과정 카드 아이콘(Lucide, 한국어 첫 화면 카드와 같은 모양): 갤럭시 · 아이폰 · WhatsApp(말풍선)
+const lu = (d) => `<svg class="gc__ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${d}</svg>`;
+const CARD_ICONS = {
+  galaxy: lu('<rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>'),
+  iphone: lu('<rect width="14" height="20" x="5" y="2" rx="3" ry="3"/><path d="M10 5h4"/>'),
+  wa: lu('<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>'),
+};
+const CHEV = '<svg class="gc__chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/** 숫자 블록(한국어 첫 화면과 같은 초록 블록) */
+export function heroNum(lang) {
+  const n = (HOME_CARDS[lang] ?? HOME_CARDS.en).num;
+  return `<p class="numblock numblock--hero" aria-hidden="true"><small>${esc(n[0])}</small><b>1</b><small>${esc(n[1])}</small></p>`;
+}
+
+/** ‘배우고 싶은 교육을 고르세요’ + 과정 카드. items: [{ key: 'galaxy'|'iphone'|'wa', href, title, desc, fam }] */
+export function homeCards(lang, items) {
+  const c = HOME_CARDS[lang] ?? HOME_CARDS.en;
+  return `<h2 class="gc-h">${esc(c.choose)}</h2>
+<ul class="gc-grid">
+${items.map((it, i) => `  <li><a class="gc gc--${it.fam}" href="${it.href}"><span class="gc__tile">${CARD_ICONS[it.key]}<span class="gc__num" aria-hidden="true">${i + 1}</span></span><span class="gc__body"><span class="gc__title">${esc(it.title)}</span><span class="gc__desc">${esc(it.desc)}</span></span>${CHEV}</a></li>`).join('\n')}
+</ul>`;
+}

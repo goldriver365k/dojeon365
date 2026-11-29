@@ -569,7 +569,7 @@ async function main() {
     check('WhatsApp 관리자: 160개 목록·재현 화면 미리보기', (await pw.textContent('[data-sum]')).includes('사용법 160개') && (await pw.locator('.kshot--svg svg').count()) >= 5);
     check('WhatsApp 관리자: 언어별 진행률 표', (await pw.locator('.kprog tbody tr').count()) === 19);
     await pw.goto(`${BASE}en/`); await pw.waitForSelector('h1');
-    check('WhatsApp: 영어 홈에 카드(공개된 수업)', (await pw.locator('.cat--wa a[href="/en/whatsapp/"]').count()) === 1);
+    check('WhatsApp: 영어 홈에 카드(공개된 수업)', (await pw.locator('a.gc[href="/en/whatsapp/"]').count()) === 1);
     await pw.setViewportSize({ width: 360, height: 760 });
     await pw.goto(`${BASE}en/whatsapp/send-photo/`); await pw.waitForSelector('.step.is-on svg');
     check('WhatsApp: 수업 한 단계씩·빨간 표시·안내 문구', (await pw.locator('.step.is-on .target-ring').count()) === 1 && (await pw.textContent('main')).includes('drawings of the WhatsApp screen') && (await pw.textContent('.sfoot')).includes('not affiliated with, sponsored, or endorsed by WhatsApp or Meta'));

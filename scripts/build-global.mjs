@@ -22,7 +22,7 @@ import { applyEdits } from '../i18n/edits.js';
 import { UI_EXTRA, SEO } from '../i18n/ui-extra.js';
 import { buildKo, koLessonPath } from './build-ko.mjs';
 import { HOME_SEO as GLOBAL_HOME_SEO } from '../i18n/global-seo.js';
-import { heroInner } from '../i18n/home-hero.js';
+import { heroInner, heroNum, homeCards, HOME_CARDS } from '../i18n/home-hero.js';
 
 /** Languages built here: every language in i18n/languages.js (except ko) that has a folder i18n/<code>/ with ui.js. en is x-default. */
 const CODES = LANGUAGES.map((l) => l.code).filter((c) => c !== 'ko' && existsSync(new URL(`../i18n/${c}/ui.js`, import.meta.url)));
@@ -293,26 +293,6 @@ ${footer(true, alternates)}
 `;
 }
 
-/** 홈: 실제 수업의 연습 그림 한 장과 자주 보는 수업 바로가기 */
-const POPULAR = ['g03-font', 'g04-call', 'g06-send', 'g10-open'];
-function homeShowcase() {
-  const { UI, G } = L;
-  const base = `/${seg(L.code)}/galaxy/`;
-  const demoId = 'g03-font';
-  const card = CHAPTERS.flatMap((c) => c.lessons).find((l) => l.id === demoId)?.cards?.[0];
-  let fig = '';
-  if (card && G.LESSONS[demoId] && G.TITLES[demoId]) {
-    const pic = renderScreen(card.screen, card.target, card.action);
-    const texts = [...pic.svg.matchAll(/>([^<>]+)</g)].map((m) => m[1]);
-    if (!texts.some((t) => HANGUL.test(t))) {
-      fig = `<figure class="demo"><a href="${base}${G.TITLES[demoId][0]}/" class="demo__pic"><span class="sr-only">${esc(G.TITLES[demoId][1])}</span>${pic.svg.replace('aria-hidden="true"', 'aria-hidden="true" class="pic__svg"')}</a>
-<figcaption><b>${esc(G.LESSONS[demoId].steps[0][0])}</b> ${UI.tryIt ?? ''}</figcaption></figure>`;
-    }
-  }
-  const items = POPULAR.filter((id) => G.TITLES[id] && G.LESSONS[id]).map((id) => `<li><a href="${base}${G.TITLES[id][0]}/">${esc(G.TITLES[id][1])}<span>${UI.steps(G.LESSONS[id].steps.length)}</span></a></li>`).join('');
-  return `${fig}${items && UI.popular ? `<section class="popular"><h2>${UI.popular}</h2><ul class="lessons">${items}</ul></section>` : ''}`;
-}
-
 function homePage() {
   const { UI } = L;
   const alternates = allLangs('');
@@ -323,16 +303,16 @@ function homePage() {
 ${header()}
 <main class="page" id="main">
 <div class="page-head page-head--hero">
-${heroInner(L.code, { extra: `\n<a class="btn btn--primary btn--block" href="/${seg(L.code)}/galaxy/">${UI.homeCta}</a>` })}
+${heroNum(L.code)}
+<div class="page-head__body">
+${heroInner(L.code)}
 </div>
-${homeShowcase()}
-<div class="cats">
-${IP ? `<section class="cat cat--ip"><h3><a href="${ipPath(L.code)}">${esc(IP.text.title)}</a></h3><p class="cat__desc">${esc(IP.text.sub)}</p></section>` : ''}
-${WA && WA.count ? `<section class="cat cat--wa"><h3><a href="/${seg(L.code)}/whatsapp/">${esc(WA.text[0])}</a></h3><p class="cat__desc">${esc(WA.text[1])}</p></section>` : ''}
 </div>
-<ul class="points">
-${UI.homePoints.map(([b, t]) => `  <li><b>${b}</b> — ${t}</li>`).join('\n')}
-</ul>
+${homeCards(L.code, [
+  { key: 'galaxy', fam: 'basic', href: `/${seg(L.code)}/galaxy/`, title: HOME_CARDS[L.code]?.galaxy[0] ?? UI.indexH1, desc: HOME_CARDS[L.code]?.galaxy[1] ?? '' },
+  ...(IP ? [{ key: 'iphone', fam: 'basic', href: ipPath(L.code), title: IP.text.title, desc: HOME_CARDS[L.code]?.iphone ?? IP.text.sub }] : []),
+  ...(WA && WA.count ? [{ key: 'wa', fam: 'life', href: `/${seg(L.code)}/whatsapp/`, title: WA.text[0], desc: HOME_CARDS[L.code]?.wa ?? WA.text[1] }] : []),
+])}
 </main>
 ${footer(true, alternates)}
 </body>
