@@ -158,14 +158,46 @@ function topBar(c, { title, back = false, icons = ['cast', 'bell', 'search'], da
     c.reg(names[ic], x - 18, 30, 36, 36);
   });
 }
-function thumb(c, x, y, w, h, i, dur = '') {
-  c.rect(x, y, w, h, THUMB[i % THUMB.length], 10);
-  c.add(`<path d="M${x + w / 2 - 9} ${y + h / 2 - 11} l20 11 l-20 11z" fill="rgba(255,255,255,.75)"/>`);
+/* ---------- pictures inside the screens: simple drawn scenes instead of flat colour blocks ---------- */
+// Each scene is drawn on a 160×90 board and scaled to the box (no photos of real people or real videos).
+const SCENES = [
+  // 0 kimchi stew on a stove
+  `<rect width="160" height="90" fill="#F3D9B1"/><rect y="62" width="160" height="28" fill="#8B5A3C"/><rect x="20" y="8" width="44" height="30" rx="3" fill="#FFF4E0" opacity=".7"/><path d="M52 44 h56 l-4 26 a8 8 0 0 1 -8 6 h-32 a8 8 0 0 1 -8 -6z" fill="#C0392B"/><rect x="46" y="40" width="68" height="7" rx="3" fill="#A93226"/><ellipse cx="80" cy="44" rx="30" ry="4" fill="#E67E22"/><circle cx="70" cy="43" r="3" fill="#F5F5DC"/><circle cx="88" cy="44" r="2.5" fill="#2E7D32"/><path d="M66 34 q-4 -8 2 -14 M80 32 q-4 -9 2 -16 M94 34 q-4 -8 2 -14" stroke="#fff" stroke-width="2.5" fill="none" opacity=".85" stroke-linecap="round"/>`,
+  // 1 morning walk in the park
+  `<rect width="160" height="90" fill="#BFE3F5"/><circle cx="132" cy="18" r="9" fill="#FFE08A"/><path d="M0 52 q40 -16 80 0 t80 0 v38 h-160z" fill="#7CB342"/><path d="M0 64 q50 -10 160 4 v22 h-160z" fill="#689F38"/><path d="M62 90 q10 -22 26 -40 l6 0 q-10 20 -8 40z" fill="#E0C9A6"/><circle cx="26" cy="40" r="12" fill="#2E7D32"/><rect x="24" y="46" width="4" height="14" fill="#5D4037"/><circle cx="128" cy="44" r="10" fill="#388E3C"/><rect x="126" y="50" width="4" height="12" fill="#5D4037"/>`,
+  // 2 tomato plant harvest
+  `<rect width="160" height="90" fill="#DCEFD8"/><rect y="70" width="160" height="20" fill="#795548"/><path d="M80 72 v-56 M80 50 q-20 -6 -28 -18 M80 40 q18 -6 26 -16 M80 60 q16 -2 24 -10" stroke="#388E3C" stroke-width="3" fill="none"/><ellipse cx="62" cy="34" rx="10" ry="5" fill="#43A047"/><ellipse cx="100" cy="28" rx="10" ry="5" fill="#43A047"/><circle cx="56" cy="42" r="6" fill="#E53935"/><circle cx="66" cy="46" r="5" fill="#EF5350"/><circle cx="104" cy="36" r="6" fill="#E53935"/><circle cx="100" cy="56" r="5" fill="#F4511E"/><rect x="110" y="60" width="30" height="12" rx="3" fill="#A1887F"/><circle cx="118" cy="60" r="4" fill="#E53935"/><circle cx="127" cy="59" r="4" fill="#E53935"/>`,
+  // 3 balcony garden
+  `<rect width="160" height="90" fill="#FBE9D0"/><rect x="0" y="0" width="160" height="40" fill="#CFE8F7"/><rect y="40" width="160" height="4" fill="#9E9E9E"/><path d="M0 56 h160" stroke="#616161" stroke-width="3"/><path d="M12 56 v34 M36 56 v34 M60 56 v34 M84 56 v34 M108 56 v34 M132 56 v34 M156 56 v34" stroke="#757575" stroke-width="2"/><rect x="22" y="44" width="22" height="16" fill="#D84315"/><circle cx="33" cy="38" r="9" fill="#43A047"/><rect x="70" y="46" width="20" height="14" fill="#BF360C"/><circle cx="80" cy="38" r="10" fill="#2E7D32"/><circle cx="76" cy="36" r="3" fill="#E53935"/><rect x="116" y="44" width="22" height="16" fill="#D84315"/><path d="M127 44 l-8 -14 M127 44 l0 -16 M127 44 l8 -14" stroke="#388E3C" stroke-width="3"/>`,
+  // 4 singer on a stage
+  `<rect width="160" height="90" fill="#3A2A6B"/><path d="M50 0 l-30 90 h40z M110 0 l30 90 h-40z" fill="#FFF59D" opacity=".18"/><circle cx="80" cy="34" r="10" fill="#F2C29B"/><path d="M70 30 q10 -16 20 0 v-4 q-10 -10 -20 0z" fill="#4E342E"/><path d="M64 74 q4 -26 16 -28 q12 2 16 28z" fill="#E91E63"/><rect x="92" y="38" width="3" height="40" fill="#BDBDBD"/><circle cx="93.5" cy="37" r="4" fill="#424242"/><path d="M28 30 v12 a4 4 0 1 1 -3 -4 v-10 l8 -2 v12 a4 4 0 1 1 -3 -4 v-8z" fill="#FFF"/><path d="M128 20 v12 a4 4 0 1 1 -3 -4 v-10 l8 -2 v12 a4 4 0 1 1 -3 -4 v-8z" fill="#FFF" opacity=".8"/>`,
+  // 5 morning stretching
+  `<rect width="160" height="90" fill="#E3F2FD"/><rect y="70" width="160" height="20" fill="#90CAF9"/><circle cx="80" cy="22" r="7" fill="#F2C29B"/><path d="M80 30 v24 M80 54 l-12 16 M80 54 l12 16 M80 34 l-18 -16 M80 34 l18 -16" stroke="#1565C0" stroke-width="5" stroke-linecap="round"/><rect x="40" y="70" width="80" height="4" rx="2" fill="#7E57C2"/>`,
+  // 6 soft tofu soup bowl
+  `<rect width="160" height="90" fill="#FFF3E0"/><ellipse cx="80" cy="74" rx="56" ry="8" fill="#D7CCC8"/><path d="M34 46 h92 a46 30 0 0 1 -92 0z" fill="#37474F"/><ellipse cx="80" cy="46" rx="46" ry="9" fill="#E64A19"/><rect x="62" y="42" width="12" height="7" fill="#FFFDE7"/><rect x="82" y="44" width="10" height="6" fill="#FFFDE7"/><circle cx="96" cy="45" r="3" fill="#FFEB3B"/>`,
+  // 7 hills at sunset (banner)
+  `<rect width="160" height="90" fill="#FFCC80"/><circle cx="110" cy="44" r="14" fill="#FFF3E0"/><path d="M0 60 l30 -22 l26 18 l30 -26 l34 28 l40 -16 v48 h-160z" fill="#8D6E63"/><path d="M0 74 q60 -14 160 0 v16 h-160z" fill="#6D4C41"/>`,
+];
+const sceneFor = (title = '', i = 0) => (/kimchi|김치/i.test(title) ? 0 : /walk|산책/i.test(title) ? 1 : /tomato|harvest/i.test(title) ? 2 : /balcony|garden/i.test(title) ? 3 : /song|rain|playlist|hits|audio/i.test(title) ? 4 : /stretch/i.test(title) ? 5 : /tofu/i.test(title) ? 6 : i % SCENES.length);
+let SID = 0;
+/** a scene scaled into a box with rounded corners */
+function scene(c, x, y, w, h, k, r = 10, extra = '') {
+  const id = `ytc${SID++}`;
+  c.add(`<clipPath id="${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}"/></clipPath><g clip-path="url(#${id})" ${extra}><svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice">${SCENES[k % SCENES.length]}</svg></g>`);
+}
+/** round profile picture: a simple head-and-shoulders drawing (no real faces) */
+const AV = ['#7E57C2', '#26A69A', '#EF6C00', '#5C6BC0', '#EC407A', '#8D6E63', '#29B6F6', '#9CCC65'];
+function avatar(c, x, y, r, i = 0, extra = '') {
+  const f = AV[i % AV.length]; const id = `yta${SID++}`;
+  c.add(`<clipPath id="${id}"><circle cx="${x}" cy="${y}" r="${r}"/></clipPath><g clip-path="url(#${id})"><circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/><circle cx="${x}" cy="${y - r * 0.18}" r="${r * 0.38}" fill="#FCE3CF"/><ellipse cx="${x}" cy="${y + r * 0.85}" rx="${r * 0.72}" ry="${r * 0.55}" fill="#FCE3CF"/></g><circle cx="${x}" cy="${y}" r="${r}" fill="none" ${extra || 'stroke="rgba(0,0,0,.08)" stroke-width="1"'}/>`);
+}
+function thumb(c, x, y, w, h, i, dur = '', title = '') {
+  scene(c, x, y, w, h, sceneFor(title, i));
   if (dur) { c.rect(x + w - 40, y + h - 22, 34, 16, 'rgba(0,0,0,.75)', 4); c.text(x + w - 23, y + h - 10, dur, { size: 10, fill: '#fff', weight: 700, anchor: 'middle', raw: true }); }
 }
 function videoCard(c, y, v, i) {
-  thumb(c, 12, y, W - 24, 150, i, v.dur ?? '8:24');
-  c.circle(30, y + 176, 14, THUMB[(i + 3) % THUMB.length]);
+  thumb(c, 12, y, W - 24, 150, i, v.dur ?? '8:24', v.title);
+  avatar(c, 30, y + 176, 14, sceneFor(v.title, i) + 1);
   c.text(54, y + 172, v.title, { size: 14, weight: 600, max: 36 });
   c.text(54, y + 191, v.meta ?? 'Garden Diary · 12K views · 2 days ago', { size: 11.5, fill: C.sub, max: 42 });
   c.add(I.dots(W - 20, y + 178, C.sub));
@@ -305,7 +337,7 @@ const S = {
     const full = !!s.full;
     const ph = full ? H - 40 : 203; const py = 24;
     c.rect(0, py, W, ph, '#1B1B1B');
-    c.add(`<rect x="0" y="${py}" width="${W}" height="${ph}" fill="${THUMB[1]}" opacity=".55"/>`);
+    scene(c, 0, py, W, ph, sceneFor(s.title ?? 'kimchi', 0), 0);
     if (s.ad) {
       c.rect(10, py + ph - 34, 64, 22, '#FBC02D', 4); c.text(42, py + ph - 18, 'Ad · 0:05', { size: 11, fill: C.ink, weight: 800, anchor: 'middle', max: 10 });
       c.rect(W - 104, py + ph - 48, 92, 34, 'rgba(0,0,0,.75)', 4); c.text(W - 58, py + ph - 26, 'Skip', { size: 13, fill: '#fff', weight: 700, anchor: 'middle', max: 10 });
@@ -338,7 +370,7 @@ const S = {
     let y = c.para(14, top + 26, s.title ?? 'Easy kimchi stew at home', { size: 16, weight: 700, max: 40, lines: 2 });
     c.text(14, y + 4, s.meta ?? '25K views · 3 days ago', { size: 11.5, fill: C.sub });
     y += 22;
-    c.circle(30, y + 18, 15, THUMB[4]);
+    avatar(c, 30, y + 18, 15, 1);
     c.text(54, y + 15, s.channel ?? 'Mom’s Kitchen', { size: 14, weight: 700, max: 18, raw: !!s.rawChannel });
     c.text(54, y + 32, s.subsCount ?? '182K subscribers', { size: 11, fill: C.sub, max: 22 });
     c.reg('Channel name', 14, y, 160, 36);
@@ -373,7 +405,7 @@ const S = {
     y += 50;
     c.rect(14, y, W - 28, 74, C.chip, 12);
     c.text(26, y + 24, s.commentsTitle ?? 'Comments 128', { size: 13.5, weight: 700, max: 24 });
-    c.circle(36, y + 48, 10, THUMB[6]);
+    avatar(c, 36, y + 48, 10, 6);
     c.text(54, y + 53, 'This recipe is so easy. Thank you!', { size: 12, fill: C.ink, max: 40 });
     c.reg('Comments', 14, y, W - 28, 74);
     if (s.sheet) { dimmed(c); sheet(c, s.sheet); }
@@ -390,7 +422,7 @@ const S = {
     c.rect(0, y + 48, W, 1, C.line);
     let cy = y + 62;
     (p.comments ?? [{ who: '@sunny_days', text: 'This recipe is so easy. Thank you!' }, { who: '@greenleaf', text: 'I tried it today and my family loved it.' }]).forEach((m, i) => {
-      c.circle(30, cy + 14, 14, THUMB[(i + 5) % THUMB.length]);
+      avatar(c, 30, cy + 14, 14, i + 5);
       c.text(54, cy + 10, m.who, { size: 11.5, fill: C.sub, raw: true });
       c.para(54, cy + 28, m.text, { size: 13, max: 38, lines: 2 });
       c.add(I.like(64, cy + 62, C.sub)); c.reg(i === 0 ? 'Like comment' : `Like ${m.who}`, 50, cy + 50, 30, 26);
@@ -400,7 +432,7 @@ const S = {
     });
     const iy = H - 16 - 58;
     c.rect(0, iy, W, 58, '#fff'); c.rect(0, iy, W, 1, C.line);
-    c.circle(30, iy + 29, 14, THUMB[2]);
+    avatar(c, 30, iy + 29, 14, 2);
     c.rect(54, iy + 11, W - 68, 36, C.chip, 18);
     c.text(70, iy + 34, p.typing ?? 'Add a comment…', { size: 13.5, fill: p.typing ? C.ink : C.sub, max: 30 });
     c.reg('Add a comment', 54, iy + 11, W - 68, 36);
@@ -451,7 +483,7 @@ const S = {
   shorts(c, s) {
     status(c, true);
     c.rect(0, 24, W, H - 40, '#111');
-    c.add(`<rect x="0" y="24" width="${W}" height="${H - 40}" fill="${THUMB[s.tone ?? 3]}" opacity=".45"/>`);
+    scene(c, 0, 24, W, H - 40, s.tone === 5 ? 5 : 3, 0, 'opacity=".75"');
     c.text(16, 56, 'Shorts', { size: 18, fill: '#fff', weight: 800 });
     c.add(I.search(W - 62, 50, '#fff')); c.reg('Search', W - 80, 32, 36, 36);
     c.add(I.dots(W - 22, 50, '#fff')); c.reg('More', W - 40, 32, 36, 36);
@@ -464,7 +496,7 @@ const S = {
       c.reg(label, W - 60, y - 24, 52, 58);
     });
     const by = H - 16 - 54 - 96;
-    c.circle(30, by, 15, THUMB[5]);
+    avatar(c, 30, by, 15, 5);
     c.text(54, by + 5, '@gardenlife', { size: 13.5, fill: '#fff', weight: 700, raw: true });
     c.rect(150, by - 14, 88, 28, s.subscribed ? 'rgba(255,255,255,.25)' : '#fff', 14);
     c.text(194, by + 5, s.subscribed ? 'Subscribed' : 'Subscribe', { size: 12, fill: s.subscribed ? '#fff' : C.ink, weight: 700, anchor: 'middle', max: 11 });
@@ -480,17 +512,17 @@ const S = {
   you(c, s) {
     status(c);
     topBar(c, { title: '', icons: ['cast', 'search', 'gear'] });
-    c.circle(48, 112, 30, THUMB[6]);
+    avatar(c, 48, 112, 30, 6);
     c.text(92, 106, s.name ?? 'Anna Lee', { size: 19, weight: 700, raw: true }); c.reg('Your name', 88, 88, 200, 24);
     if (s.channel) { c.text(92, 126, '@annalee', { size: 12, fill: C.sub, raw: true }); c.text(92, 146, 'View channel ›', { size: 12, fill: C.ink, weight: 600 }); c.reg('View channel', 88, 132, 120, 22); } else { c.text(92, 128, 'Create a channel', { size: 13, fill: C.blue, weight: 700 }); c.reg('Create a channel', 88, 112, 150, 26); }
     let y = 168;
     c.text(16, y + 20, 'History', { size: 16, weight: 700 }); c.text(W - 16, y + 20, 'View all', { size: 12.5, fill: C.ink, weight: 600, anchor: 'end' });
     c.reg('History', 0, y, W - 90, 30); c.reg('View all', W - 90, y, 90, 30);
-    thumb(c, 16, y + 34, 150, 84, 0, '12:05'); thumb(c, 176, y + 34, 150, 84, 1, '6:40');
+    thumb(c, 16, y + 34, 150, 84, 0, '12:05', 'kimchi'); thumb(c, 176, y + 34, 150, 84, 1, '6:40', 'walk');
     y += 136;
     c.text(16, y + 20, 'Playlists', { size: 16, weight: 700 }); c.reg('Playlists', 0, y, W, 30);
-    c.rect(16, y + 34, 96, 56, THUMB[3], 8); c.text(16, y + 108, 'Watch later', { size: 12.5, weight: 600 }); c.reg('Watch later', 16, y + 34, 100, 84);
-    c.rect(124, y + 34, 96, 56, THUMB[5], 8); c.text(124, y + 108, 'Liked videos', { size: 12.5, weight: 600 }); c.reg('Liked videos', 124, y + 34, 100, 84);
+    scene(c, 16, y + 34, 96, 56, 3, 8); c.text(16, y + 108, 'Watch later', { size: 12.5, weight: 600 }); c.reg('Watch later', 16, y + 34, 100, 84);
+    scene(c, 124, y + 34, 96, 56, 4, 8); c.text(124, y + 108, 'Liked videos', { size: 12.5, weight: 600 }); c.reg('Liked videos', 124, y + 34, 100, 84);
     y += 124;
     for (const [label, ic] of (s.rows ?? [['Your videos', 'vid'], ['Downloads', 'download'], ['Get YouTube Premium', 'play'], ['Time watched', 'stats']])) {
       c.add(ic === 'play' ? `<g transform="translate(-4 0)">${I.play(36, y + 22, C.ink, 0.6)}</g>` : I[ic](30, y + 22));
@@ -506,7 +538,7 @@ const S = {
     status(c);
     topBar(c, {});
     const chans = s.channels ?? ['Mom’s Kitchen', 'Nature Walks', 'Garden Diary', 'Health Tips'];
-    chans.forEach((ch, i) => { const x = 40 + i * 66; c.circle(x, 104, 22, THUMB[(i + 4) % THUMB.length]); c.text(x, 142, ch, { size: 10.5, anchor: 'middle', max: 10 }); c.reg(ch, x - 30, 80, 60, 70); });
+    chans.forEach((ch, i) => { const x = 40 + i * 66; avatar(c, x, 104, 22, i + 1); c.text(x, 142, ch, { size: 10.5, anchor: 'middle', max: 10 }); c.reg(ch, x - 30, 80, 60, 70); });
     c.text(W - 16, 108, 'All', { size: 13, fill: C.blue, weight: 700, anchor: 'end' }); c.reg('All', W - 50, 88, 46, 32);
     chips(c, 156, s.chips ?? ['All', 'Today', 'Videos', 'Shorts', 'Live'], s.chipOn ?? 'All');
     let y = 198;
@@ -533,8 +565,8 @@ const S = {
       c.reg(s.button, W - 14 - bw, 34, bw, 30);
     }
     let y = 84;
-    if (s.thumb) { thumb(c, 16, y, W - 32, 170, s.thumb === true ? 2 : s.thumb); c.reg('Video', 16, y, W - 32, 170); y += 186; }
-    if (s.photo) { c.circle(W / 2, y + 44, 40, THUMB[6]); c.add(I.camera(W / 2 + 28, y + 72, C.ink)); c.reg('Profile picture', W / 2 - 44, y, 88, 90); y += 104; }
+    if (s.thumb) { thumb(c, 16, y, W - 32, 170, 2, '', 'tomato'); c.reg('Video', 16, y, W - 32, 170); y += 186; }
+    if (s.photo) { avatar(c, W / 2, y + 44, 40, 6); c.add(I.camera(W / 2 + 28, y + 72, C.ink)); c.reg('Profile picture', W / 2 - 44, y, 88, 90); y += 104; }
     for (const f of s.fields ?? []) {
       c.text(16, y + 16, f.label, { size: 12, fill: C.sub, weight: 600, max: 40 });
       c.rect(16, y + 24, W - 32, f.tall ? 74 : 44, '#fff', 8, `stroke="${f.active ? C.blue : '#BDBDBD'}" stroke-width="${f.active ? 2 : 1.2}"`);
@@ -551,7 +583,7 @@ const S = {
   camera(c, s) {
     status(c, true);
     c.rect(0, 24, W, H - 40, '#1A1A1A');
-    c.add(`<rect x="0" y="24" width="${W}" height="${H - 40}" fill="${THUMB[1]}" opacity=".35"/>`);
+    scene(c, 0, 24, W, H - 40, 3, 0, 'opacity=".6"');
     c.add(I.close(24, 50, '#fff')); c.reg('Close', 4, 30, 40, 40);
     if ((s.mode ?? 'camera') === 'camera') {
       c.rect(W / 2 - 60, 34, 120, 32, 'rgba(0,0,0,.45)', 16); c.add(I.music(W / 2 - 40, 50)); c.text(W / 2 + 8, 55, s.sound ?? 'Add sound', { size: 12.5, fill: '#fff', weight: 600, anchor: 'middle', max: 12 });
@@ -560,7 +592,7 @@ const S = {
       const ry = H - 16 - 110;
       c.circle(W / 2, ry, 36, '#fff'); c.circle(W / 2, ry, 30, s.recording ? C.red : '#fff', s.recording ? '' : `stroke="${C.red}" stroke-width="4"`);
       c.reg('Record', W / 2 - 40, ry - 40, 80, 80);
-      c.rect(28, ry - 22, 44, 44, THUMB[5], 8); c.text(50, ry + 40, 'Add', { size: 11, fill: '#fff', anchor: 'middle' }); c.reg('Add from gallery', 22, ry - 28, 56, 80);
+      scene(c, 28, ry - 22, 44, 44, 2, 8); c.text(50, ry + 40, 'Add', { size: 11, fill: '#fff', anchor: 'middle' }); c.reg('Add from gallery', 22, ry - 28, 56, 80);
       if (s.recording) { c.rect(0, 24, W * 0.4, 4, C.red); c.text(W / 2, ry - 52, '0:09', { size: 13, fill: '#fff', weight: 700, anchor: 'middle', raw: true }); }
       if (s.done) { c.circle(W - 60, ry, 22, C.red); c.add(I.check(W - 60, ry)); c.reg('Done', W - 84, ry - 24, 48, 48); }
     } else {
@@ -602,8 +634,8 @@ const S = {
   channel(c, s) {
     status(c);
     topBar(c, { title: '', back: true, icons: ['cast', 'search', 'dots'] });
-    c.rect(0, 72, W, 70, THUMB[7]);
-    c.circle(52, 176, 34, THUMB[6], 'stroke="#fff" stroke-width="3"');
+    scene(c, 0, 72, W, 70, 7, 0);
+    avatar(c, 52, 176, 34, s.mine === false ? 0 : 6, 'stroke="#fff" stroke-width="3"');
     c.text(98, 166, s.name ?? 'Anna’s Garden', { size: 19, weight: 800, raw: !!s.rawName, max: 22 });
     c.text(98, 186, s.handle ?? '@annasgarden · 86 subscribers · 12 videos', { size: 11.5, fill: C.sub, raw: true, max: 38 });
     c.reg('Channel name', 98, 150, 220, 22);
@@ -615,7 +647,7 @@ const S = {
     y += 52;
     ['Home', 'Videos', 'Shorts', 'Playlists'].forEach((t, i) => { const x = 16 + i * 84; c.text(x, y + 20, t, { size: 13.5, weight: t === (s.tabOn ?? 'Home') ? 700 : 500, max: 11 }); if (t === (s.tabOn ?? 'Home')) c.rect(x, y + 30, 50, 3, C.ink); c.reg(`${t} tab on channel`, x - 6, y, 80, 36); });
     c.rect(0, y + 34, W, 1, C.line);
-    thumb(c, 16, y + 50, W - 32, 150, 2, '3:12');
+    thumb(c, 16, y + 50, W - 32, 150, 2, '3:12', s.videoTitle ?? 'tomato');
     c.text(16, y + 222, s.videoTitle ?? 'My first tomato harvest', { size: 14, weight: 600, max: 40 });
     if (s.sheet) { dimmed(c); sheet(c, s.sheet); }
     example(c);
@@ -669,7 +701,7 @@ const S = {
     const mine = !!s.mine;
     const bx = mine ? 90 : 14;
     c.rect(bx, by, 256, 200, mine ? (app === 'KakaoTalk' ? '#FEE500' : '#D9FDD3') : '#fff', 12);
-    thumb(c, bx + 8, by + 8, 240, 120, 0);
+    thumb(c, bx + 8, by + 8, 240, 120, 0, '', 'kimchi');
     c.text(bx + 14, by + 148, 'Easy kimchi stew at home', { size: 13.5, weight: 700, max: 30 });
     c.text(bx + 14, by + 168, 'youtu.be/abc123', { size: 12, fill: C.blue, raw: true });
     c.reg('Video link', bx, by, 256, 200);
