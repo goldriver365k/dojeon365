@@ -21,6 +21,7 @@ import { TOPIC, DESC_TAIL, COURSE_SEO, HUB_SEO, HOME_SEO } from '../i18n/ko-seo.
 import { metaOf } from '../data/galaxy/meta.js';
 import { kakaoCourse, DISCLAIMER as KAKAO_DISCLAIMER } from './build-kakaotalk.mjs';
 import { iphoneCourse, landingMain, lessonMain, lessonDesc as ipLessonDesc, IP_TEXT } from './build-iphone.mjs';
+import { ytCourse, ytLandingMain, ytLessonMain, ytLessonDesc, ytLessonTitle, YT_KO } from './build-youtube.mjs';
 import { SITE_CONFIG } from '../i18n/site-config.js';
 
 const GA = SITE_CONFIG.ga4Id;
@@ -273,6 +274,7 @@ ${KO_COURSES.map((c) => `<section class="cat fam-${COURSE_FAM[c.key] ?? 'basic'}
   <p class="cat__desc">${esc(c.desc)} · 수업 ${c.chapters.reduce((a, ch) => a + ch.lessons.length, 0)}개</p>
   <ul class="lessons">${c.chapters.slice(0, 6).map((ch) => `<li><a href="/learn/${c.key}/#c${two(ch.num)}">${esc(chapterTitle(ch))}<span>${ch.lessons.length}개</span></a></li>`).join('')}${c.chapters.length > 6 ? `<li><a href="/learn/${c.key}/">목차 ${c.chapters.length}개 모두 보기</a></li>` : ''}</ul>
 </section>`).join('\n')}
+${YT_HUB()}
 </div>
 </main>
 ${footer()}
@@ -387,6 +389,50 @@ ${ipFooter()}
 `;
 }
 
+/* ---------- 유튜브 사용법(국내·해외 공통): 전체 목차 + 수업 100개 ---------- */
+let YT = null; let YT_ALTS = () => ({});
+const YT_UI = IP_UI;
+const ytFooter = () => `${koFooter({ extra: `<p class="draft brand-note">${esc(YT_KO.disclaimer)}</p>` })}\n${koConsent()}`;
+const YT_HUB = () => (YT ? `<section class="cat fam-life">
+  <h3><a href="/learn/youtube/">${esc(YT.ui.title)}</a></h3>
+  <p class="cat__desc">${esc(YT.ui.card)} · 수업 ${YT.count}개</p>
+  <ul class="lessons">${YT.chapters.slice(0, 6).map((ch) => `<li><a href="/learn/youtube/#c${two(ch.num)}">${esc(ch.title)}<span>${ch.lessons.length}개</span></a></li>`).join('')}<li><a href="/learn/youtube/">목차 ${YT.chapters.length}개 모두 보기</a></li></ul>
+</section>` : '');
+function ytKoLanding(yt) {
+  const path = '/learn/youtube/';
+  const crumbs = [['처음 화면', '/'], ['모든 수업', '/learn/'], [yt.ui.title, path]];
+  const ld = { '@type': 'Course', name: '유튜브 사용법', description: yt.ui.seoDesc, url: `${SITE_URL}${path}`, inLanguage: 'ko', isAccessibleForFree: true, educationalLevel: '초급', audience: { '@type': 'Audience', audienceType: '스마트폰 초보·어르신' }, numberOfLessons: yt.count, provider: { '@type': 'Organization', name: 'DigiStep365', url: `${SITE_URL}/` }, offers: { '@type': 'Offer', price: 0, priceCurrency: 'KRW', category: 'Free' }, hasCourseInstance: { '@type': 'CourseInstance', courseMode: 'online', courseWorkload: 'PT10M' } };
+  return `${head({ title: yt.ui.seoTitle, desc: yt.ui.seoDesc, path, crumbs, alternates: YT_ALTS(''), ld })}
+<body>
+${header()}
+<main class="page" id="main">
+${ytLandingMain(yt, { href: (l) => `/learn/youtube/${l.slug}/`, crumbs: crumbNav(crumbs) })}
+</main>
+${ytFooter()}
+</body>
+</html>
+`;
+}
+function ytKoLesson(yt, ch, item) {
+  const path = `/learn/youtube/${item.slug}/`;
+  const crumbs = [['처음 화면', '/'], ['모든 수업', '/learn/'], [yt.ui.title, '/learn/youtube/'], [ch.title, `/learn/youtube/#c${two(ch.num)}`], [item.title, path]];
+  const open = ch.lessons.filter((x) => x.open);
+  const flat = yt.chapters.flatMap((c) => c.lessons.filter((x) => x.open));
+  const nx = flat[flat.findIndex((x) => x.slug === item.slug) + 1];
+  const desc = ytLessonDesc(yt, item);
+  const name = ytLessonTitle(yt, item);
+  const ld = { '@type': 'LearningResource', name, description: desc, url: `${SITE_URL}${path}`, inLanguage: 'ko', isAccessibleForFree: true, learningResourceType: '단계별 그림 안내', teaches: '유튜브 사용법', provider: { '@type': 'Organization', name: 'DigiStep365', url: `${SITE_URL}/` } };
+  return `${head({ title: `${name} | 그림으로 쉽게 | DigiStep365`, desc, path, crumbs, alternates: YT_ALTS(item.slug), ld })}
+<body>
+${header()}
+<main class="page" id="main">
+${ytLessonMain(yt, item, { crumbs: crumbNav(crumbs), ui: YT_UI, alt: '유튜브 예시 화면: {x}', next: nx ? { href: `/learn/youtube/${nx.slug}/`, title: nx.title } : null, related: { title: `같은 목차의 수업: ${ch.title}`, items: open.filter((x) => x.slug !== item.slug).map((x) => ({ href: `/learn/youtube/${x.slug}/`, title: x.title })) } })}
+${ytFooter()}
+</body>
+</html>
+`;
+}
+
 /** 국내 첫 화면(index.html)에 검색 등록 태그·보안 정책·자바스크립트 없이도 읽히는 과정 목록을 넣는다(앱이 뜨면 앱 화면으로 바뀐다) */
 export function updateKoIndex() {
   const f = new URL('../index.html', import.meta.url);
@@ -413,7 +459,7 @@ export function updateKoIndex() {
 <p>${esc(HOME_SEO.about)}</p>
 <p>갤럭시 사용법, 아이폰 사용법, 카카오톡·키오스크, 챗GPT, 보이스피싱 예방까지 수업 ${total}개를 그림을 보며 한 단계씩 따라 해요.</p>
 <h2>배울 수 있는 과정</h2>
-<ul>${KO_COURSES.map((c) => `<li><a href="/learn/${c.key}/">${esc(c.title)}</a> — ${esc(c.desc)} (수업 ${c.chapters.reduce((a, ch) => a + ch.lessons.length, 0)}개)</li>`).join('')}<li><a href="/learn/iphone/">아이폰 사용법</a> — 처음부터 하나씩 쉽게 배우는 아이폰</li></ul>
+<ul>${KO_COURSES.map((c) => `<li><a href="/learn/${c.key}/">${esc(c.title)}</a> — ${esc(c.desc)} (수업 ${c.chapters.reduce((a, ch) => a + ch.lessons.length, 0)}개)</li>`).join('')}<li><a href="/learn/iphone/">아이폰 사용법</a> — 처음부터 하나씩 쉽게 배우는 아이폰</li><li><a href="/learn/youtube/">유튜브 사용법</a> — ${esc(YT_KO.card)}</li></ul>
 <noscript><p>연습 화면은 자바스크립트를 켜야 볼 수 있어요. 위 과정을 누르면 수업을 글과 그림으로 볼 수 있어요.</p></noscript></div>
 <!-- ssr:end --></div>`;
   html = html.replace(/<div id="app">(?:<!-- ssr:start -->[\s\S]*?<!-- ssr:end -->|<noscript>[\s\S]*?<\/noscript>)<\/div>/, ssr);
@@ -439,6 +485,7 @@ ${header()}
 <section class="popular"><h2>휴대폰 사용법 수업</h2><ul class="lessons">
 <li><a href="/learn/galaxy/">갤럭시 사용법</a></li>
 <li><a href="/learn/iphone/">아이폰 사용법</a></li>
+<li><a href="/learn/youtube/">유튜브 사용법</a></li>
 ${KO_COURSES.filter((c) => c.key !== 'galaxy').map((c) => `<li><a href="/learn/${c.key}/">${esc(COURSE_SEO[c.key]?.h1 ?? c.title)}</a></li>`).join('\n')}
 <li><a href="/learn/">모든 수업 한눈에</a></li>
 </ul></section>
@@ -455,8 +502,9 @@ ${koFooter()}
  * @param {{version:string, alternatesFor:(id:string)=>Record<string,string>}} opt  alternatesFor: 갤럭시 수업의 해외 언어 주소
  * @returns {string[]} 만든 페이지 주소(사이트맵용)
  */
-export function buildKo({ version, alternatesFor }) {
+export function buildKo({ version, alternatesFor, ytAlts = () => ({}) }) {
   VERSION_REF.v = version;
+  YT = ytCourse('ko'); YT_ALTS = ytAlts;
   setTranslator(null);
   const root = new URL('../learn/', import.meta.url);
   rmSync(root, { recursive: true, force: true });
@@ -473,6 +521,9 @@ export function buildKo({ version, alternatesFor }) {
   const enOpen = (slug) => (slug ? ipEn.chapters.some((c) => c.lessons.some((l) => l.slug === slug && l.open)) : ipEn.count > 0);
   out('/learn/iphone/', ipKoLanding(ip, enOpen)); if (ip.count) paths.push({ path: '/learn/iphone/', alts: enOpen('') ? { en: '/en/iphone/' } : {} });
   for (const ch of ip.chapters) for (const item of ch.lessons) if (item.open) { out(`/learn/iphone/${item.slug}/`, ipKoLesson(ip, ch, item, enOpen)); paths.push({ path: `/learn/iphone/${item.slug}/`, alts: enOpen(item.slug) ? { en: `/en/iphone/${item.slug}/` } : {} }); }
+  // 유튜브 사용법(수업 100개)
+  out('/learn/youtube/', ytKoLanding(YT)); paths.push({ path: '/learn/youtube/', alts: ytAlts('') });
+  for (const ch of YT.chapters) for (const item of ch.lessons) if (item.open) { out(`/learn/youtube/${item.slug}/`, ytKoLesson(YT, ch, item)); paths.push({ path: `/learn/youtube/${item.slug}/`, alts: ytAlts(item.slug) }); }
   for (const course of KO_COURSES) {
     out(`/learn/${course.key}/`, coursePage(course)); paths.push({ path: `/learn/${course.key}/` });
     for (const ch of course.chapters) {

@@ -18,7 +18,8 @@ const EXPECTED = [5, 7, 6, 6, 5, 7, 6, 6, 7, 9, 8, 9, 6, 5, 8, 6, 6, 7, 7, 6, 7,
 const TWO_ACTIONS = /(열고|누르고|적고|고르고|켜고|끄고|밀고|들어가|선택하고)\s|\s후\s|→/;
 
 test('홈 카테고리 8개: 갤럭시 → 아이폰 → 카카오톡(국내 전용) 순서', () => {
-  assert.equal(CATEGORIES.length, 8);
+  assert.equal(CATEGORIES.length, 9);
+  assert.equal(CATEGORIES[8].href, '/learn/youtube/');
   assert.equal(CATEGORIES[1].href, '/learn/iphone/');
   assert.equal(CATEGORIES[2].href, '#/kakaotalk');
   assert.equal(CATEGORIES[0].title, '갤럭시 휴대폰 사용방법');

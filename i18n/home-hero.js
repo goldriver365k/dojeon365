@@ -298,6 +298,7 @@ const CARD_ICONS = {
   galaxy: lu('<rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>'),
   iphone: lu('<rect width="14" height="20" x="5" y="2" rx="3" ry="3"/><path d="M10 5h4"/>'),
   wa: lu('<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>'),
+  yt: lu('<circle cx="12" cy="12" r="10"/><path d="M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z"/>'),
 };
 const CHEV = '<svg class="gc__chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 

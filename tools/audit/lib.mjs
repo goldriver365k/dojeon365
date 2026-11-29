@@ -31,6 +31,10 @@ export const PAGES = [
   { id: 'en-iphone', path: '/en/iphone/' },
   { id: 'en-whatsapp', path: '/en/whatsapp/' },
   { id: 'ar-iphone-lesson', path: '/ar/iphone/power-on/' },
+  { id: 'learn-youtube', path: '/learn/youtube/' },
+  { id: 'learn-youtube-lesson', path: '/learn/youtube/install/' },
+  { id: 'en-youtube-lesson', path: '/en/youtube/caption-settings/' },
+  { id: 'ar-youtube-lesson', path: '/ar/youtube/subscribe/' },
 ];
 
 export function args() {

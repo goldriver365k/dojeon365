@@ -351,3 +351,18 @@ h1 { font-size: clamp(1.75rem, 1.25rem + 2vw, 2.1rem); }
 .size button { font-size: .9rem; }
 /* 콘텐츠 최대 폭은 한국어 화면과 같은 1280px(이 페이지들은 기준 글씨가 19px이라 80rem이 1520px이 되던 것을 바로잡음) */
 :root { --wrap: 1280px; }
+
+/* ---------- YouTube course ---------- */
+.yt-count { font-weight: 800; }
+.yt-group { margin-top: clamp(20px, 3vw, 32px); }
+.yt-group__h { margin: 0 0 12px; padding-bottom: .35em; border-bottom: 4px solid var(--accent-bright); font-size: var(--fs-h2); }
+.yt-paid { display: inline-block; padding: 2px 8px; border-radius: 6px; background: #fff0c7; color: #5a3d00; border: 1px solid #e3b341; font-style: normal; font-size: var(--fs-small); font-weight: 800; line-height: 1.5; }
+.yt-paid--box { display: block; width: fit-content; margin: 8px 0 0; padding: 6px 12px; font-size: 1rem; }
+.os-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0 6px; }
+.os-pick__label { font-weight: 800; margin-inline-end: 4px; }
+.os-pick .btn { min-height: var(--tap); }
+.os-pick .btn[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+.os-list__h { font-size: var(--fs-h3); margin: 18px 0 6px; }
+.os-same { margin: 12px 0 4px; font-weight: 700; color: var(--text-2); }
+.pic-note { margin: 14px 0 0; font-size: var(--fs-small); color: var(--text-2); max-width: var(--measure); }
+.step__note--warn { font-weight: 700; }

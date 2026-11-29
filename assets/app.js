@@ -12,31 +12,31 @@
  *
  * 진행 상황과 글씨 크기는 이 기기의 localStorage 에만 저장한다(서버로 보내지 않음).
  */
-import { CATEGORIES } from '../data/categories.js?v=20261129.1307';
-import { CHAPTERS, GROUPS, findLesson as findGalaxyLesson, allLessons } from '../data/galaxy/index.js?v=20261129.1307';
-import * as DIGITAL from '../data/digital/index.js?v=20261129.1307';
-import * as AI from '../data/ai/index.js?v=20261129.1307';
-import * as SCAM from '../data/scam/index.js?v=20261129.1307';
-import * as CREATIVE from '../data/creative/index.js?v=20261129.1307';
-import * as CAREER from '../data/career/index.js?v=20261129.1307';
+import { CATEGORIES } from '../data/categories.js?v=20261129.1444';
+import { CHAPTERS, GROUPS, findLesson as findGalaxyLesson, allLessons } from '../data/galaxy/index.js?v=20261129.1444';
+import * as DIGITAL from '../data/digital/index.js?v=20261129.1444';
+import * as AI from '../data/ai/index.js?v=20261129.1444';
+import * as SCAM from '../data/scam/index.js?v=20261129.1444';
+import * as CREATIVE from '../data/creative/index.js?v=20261129.1444';
+import * as CAREER from '../data/career/index.js?v=20261129.1444';
 /** 목차형 과정(생활 디지털 연습장·시니어 AI 교실): 주소 #/<키> */
-import * as KAKAO from '../data/kakaotalk/public.js?v=20261129.1307';
+import * as KAKAO from '../data/kakaotalk/public.js?v=20261129.1444';
 // 카카오톡 사용법: 국내 전용. 공개된(실제 화면·검수 완료) 수업만 카드가 있고 나머지는 ‘수업 준비 중’
 const COURSES = { kakaotalk: KAKAO, digital: DIGITAL, ai: AI, scam: SCAM, creative: CREATIVE, career: CAREER };
-import { BASE } from '../data/galaxy/helpers.js?v=20261129.1307';
-import { renderScreen } from './screens.js?v=20261129.1307';
-import { renderKakao } from './kakao-screens.js?v=20261129.1307';
-import { appInfo, appIconStandalone } from './apps.js?v=20261129.1307';
-import { speechText, stepWords, pickVoice, koreanVoices, voiceLabel, SPEECH } from './speech.js?v=20261129.1307';
-import { VERSION } from './version.js?v=20261129.1307';
-import { SERIES, MODELS, ONEUI, BASE_ONEUI, modelOf, seriesOf, deviceLabel, supportFor, SUPPORT_LABEL } from '../data/devices.js?v=20261129.1307';
-import { heroInner } from '../i18n/home-hero.js?v=20261129.1307';
-import { metaOf } from '../data/galaxy/meta.js?v=20261129.1307';
+import { BASE } from '../data/galaxy/helpers.js?v=20261129.1444';
+import { renderScreen } from './screens.js?v=20261129.1444';
+import { renderKakao } from './kakao-screens.js?v=20261129.1444';
+import { appInfo, appIconStandalone } from './apps.js?v=20261129.1444';
+import { speechText, stepWords, pickVoice, koreanVoices, voiceLabel, SPEECH } from './speech.js?v=20261129.1444';
+import { VERSION } from './version.js?v=20261129.1444';
+import { SERIES, MODELS, ONEUI, BASE_ONEUI, modelOf, seriesOf, deviceLabel, supportFor, SUPPORT_LABEL } from '../data/devices.js?v=20261129.1444';
+import { heroInner } from '../i18n/home-hero.js?v=20261129.1444';
+import { metaOf } from '../data/galaxy/meta.js?v=20261129.1444';
 
 const STORE_KEY = 'dojeon365.galaxy.v1';
 // 목차 구분별 분야 색(디자인 시스템): 기초 파랑, 생활 초록, 응용 보라, 고급 및 문제 해결 남색
 const GROUP_CAT = { basic: 'cat-1', life: 'cat-3', apply: 'cat-2', adv: 'cat-4' };
-const HOME_CAT = { galaxy: 'cat-1', iphone: 'cat-1', kakaotalk: 'cat-5', scam: 'cat-4', 'digital-life': 'cat-3', ai: 'cat-2', creative: 'cat-3', career: 'cat-1' };
+const HOME_CAT = { galaxy: 'cat-1', iphone: 'cat-1', kakaotalk: 'cat-5', scam: 'cat-4', 'digital-life': 'cat-3', ai: 'cat-2', creative: 'cat-3', career: 'cat-1', youtube: 'cat-3' };
 // 과정 아이콘(Lucide, ISC 라이선스): 24 격자·선 굵기 2로 통일
 const LU = (d) => `<svg class="cat__ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const CAT_ICON = {
@@ -48,6 +48,7 @@ const CAT_ICON = {
   ai: LU('<path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/>'),
   creative: LU('<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>'),
   career: LU('<path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/>'),
+  youtube: LU('<circle cx="12" cy="12" r="10"/><path d="M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z"/>'),
 };
 // 카테고리별 ‘수업 준비 중’ 표시: 카카오톡은 공개 수업이 하나도 없을 때만
 const isPreparing = (c) => (c.id === 'kakaotalk' ? KAKAO.PUBLIC_COUNT === 0 || KAKAO.PUBLIC_COUNT < KAKAO.allLessons().length : c.preparing);

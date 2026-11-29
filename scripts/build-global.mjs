@@ -16,6 +16,7 @@ import { buildKakaotalk } from './build-kakaotalk.mjs';
 import { buildWhatsapp, waCourse, loadCatalog as loadWaCatalog } from './build-whatsapp.mjs';
 import { renderWhatsApp, setWaTranslator } from '../assets/whatsapp-screens.js';
 import { iphoneCourse, landingMain, lessonMain, lessonDesc, buildIphone, IP_TEXT } from './build-iphone.mjs';
+import { ytCourse, ytLandingMain, ytLessonMain, ytLessonDesc, ytLessonTitle, ytSeoDesc } from './build-youtube.mjs';
 import { hasCourse } from '../i18n/regions.js';
 import { deviceSection } from '../i18n/device-strings.js';
 import { applyEdits } from '../i18n/edits.js';
@@ -312,6 +313,7 @@ ${homeCards(L.code, [
   { key: 'galaxy', fam: 'basic', href: `/${seg(L.code)}/galaxy/`, title: HOME_CARDS[L.code]?.galaxy[0] ?? UI.indexH1, desc: HOME_CARDS[L.code]?.galaxy[1] ?? '' },
   ...(IP ? [{ key: 'iphone', fam: 'basic', href: ipPath(L.code), title: IP.text.title, desc: HOME_CARDS[L.code]?.iphone ?? IP.text.sub }] : []),
   ...(WA && WA.count ? [{ key: 'wa', fam: 'life', href: `/${seg(L.code)}/whatsapp/`, title: WA.text[0], desc: HOME_CARDS[L.code]?.wa ?? WA.text[1] }] : []),
+  ...(YT && YT.count ? [{ key: 'yt', fam: 'life', href: ytPath(L.code), title: YT.ui.title, desc: YT.ui.card }] : []),
 ])}
 </main>
 ${footer(false, alternates)}
@@ -356,6 +358,51 @@ ${header()}
 <main class="page" id="main">
 ${lessonMain(IP, item, { crumbs: crumbNav(crumbs), ui: UI, next: nx ? { href: ipPath(L.code, nx.slug), title: nx.title } : null, related: { title: ch.title, items: open.filter((x) => x.id !== item.id).map((x) => ({ href: ipPath(L.code, x.slug), title: x.title })) } })}
 ${footer(false, alternates, IP.text.disclaimer)}
+</body>
+</html>
+`;
+}
+
+/* ---------- YouTube (Korean site + every global language with lesson text) ---------- */
+let YT = null; let YT_ALL = {};
+const ytPath = (code, slug = '') => `/${seg(code)}/youtube/${slug ? `${slug}/` : ''}`;
+const ytOpen = (c, slug) => (slug ? c.chapters.some((ch) => ch.lessons.some((l) => l.slug === slug && l.open)) : c.count > 0);
+let YT_KO = null;
+const ytAlts = (slug = '') => Object.fromEntries([...(YT_KO && ytOpen(YT_KO, slug) ? [['ko', `/learn/youtube/${slug ? `${slug}/` : ''}`]] : []), ...Object.keys(YT_ALL).filter((c) => ytOpen(YT_ALL[c], slug)).map((c) => [c, ytPath(c, slug)])]);
+function ytIndexPage() {
+  const { UI } = L;
+  const base = ytPath(L.code);
+  const alternates = ytAlts();
+  const crumbs = [[UI.home, `/${seg(L.code)}/`], [YT.ui.title, base]];
+  const ld = { '@type': 'Course', name: YT.ui.title, description: ytSeoDesc(YT), url: `${SITE_URL}${base}`, inLanguage: L.code, isAccessibleForFree: true, numberOfLessons: YT.count, provider: { '@type': 'Organization', name: 'DigiStep365', url: `${SITE_URL}/` }, offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD', category: 'Free' }, hasCourseInstance: { '@type': 'CourseInstance', courseMode: 'online', courseWorkload: 'PT10M' } };
+  return `${head({ title: YT.ui.seoTitle, desc: ytSeoDesc(YT), path: base, index: true, crumbs, alternates, ld })}
+<body>
+${header()}
+<main class="page" id="main">
+${ytLandingMain(YT, { href: (l) => ytPath(L.code, l.slug), crumbs: crumbNav(crumbs) })}
+</main>
+${footer(false, alternates, YT.ui.disclaimer)}
+</body>
+</html>
+`;
+}
+function ytLessonPage(ch, item) {
+  const { UI } = L;
+  const base = ytPath(L.code); const path = ytPath(L.code, item.slug);
+  const alternates = ytAlts(item.slug);
+  const crumbs = [[UI.home, `/${seg(L.code)}/`], [YT.ui.title, base], [ch.title, `${base}#c${two(ch.num)}`], [item.title, path]];
+  const open = ch.lessons.filter((x) => x.open);
+  const flat = YT.chapters.flatMap((c) => c.lessons.filter((x) => x.open));
+  const nx = flat[flat.findIndex((x) => x.slug === item.slug) + 1];
+  const desc = ytLessonDesc(YT, item);
+  const name = ytLessonTitle(YT, item);
+  const ld = { '@type': 'LearningResource', name, description: desc, url: `${SITE_URL}${path}`, inLanguage: L.code, isAccessibleForFree: true, learningResourceType: 'Step-by-step guide', teaches: YT.ui.title, provider: { '@type': 'Organization', name: 'DigiStep365', url: `${SITE_URL}/` } };
+  return `${head({ title: `${name} | ${UI.brand}`, desc, path, index: true, crumbs, alternates, ld })}
+<body>
+${header()}
+<main class="page" id="main">
+${ytLessonMain(YT, item, { crumbs: crumbNav(crumbs), ui: UI, alt: YT.ui.alt, dir: LANGUAGES.find((x) => x.code === L.code)?.dir ?? 'ltr', next: nx ? { href: ytPath(L.code, nx.slug), title: nx.title } : null, related: { title: ch.title, items: open.filter((x) => x.slug !== item.slug).map((x) => ({ href: ytPath(L.code, x.slug), title: x.title })) } })}
+${footer(false, alternates, YT.ui.disclaimer)}
 </body>
 </html>
 `;
@@ -642,11 +689,14 @@ export function build() {
   const iphone = buildIphone({ version: VERSION, brandTagline: BRAND_TAGLINE });
   IP_ALL = Object.fromEntries(Object.keys(LOCALES).filter((c) => hasCourse(c, 'iphone') && IP_TEXT[c]).map((c) => [c, { ...iphoneCourse(c), version: VERSION }]));
   { const ko = iphoneCourse('ko'); IP_KO_OPEN = (slug) => (slug ? ko.chapters.some((ch) => ch.lessons.some((l) => l.slug === slug && l.open)) : ko.count > 0); }
+  YT_KO = ytCourse('ko');
+  YT_ALL = Object.fromEntries(Object.keys(LOCALES).filter((c) => hasCourse(c, 'youtube')).map((c) => [c, ytCourse(c)]).filter(([, c]) => c && c.count));
   const waCatalog = loadWaCatalog();
   WA_ALL = Object.fromEntries(Object.keys(LOCALES).filter((c) => hasCourse(c, 'whatsapp')).map((c) => { const w = waCourse(c, waCatalog); return [c, { ...w, byId: new Map(w.chapters.flatMap((ch) => ch.lessons).map((l) => [l.id, l])) }]; }));
   for (const code of Object.keys(LOCALES)) {
     WA = WA_ALL[code] ?? null;
     IP = IP_ALL[code] ?? null;
+    YT = YT_ALL[code] ?? null;
     // WhatsApp screens drawn in this language (Arabic right-to-left)
     setWaTranslator(WA?.tr ?? null, { dir: LANGUAGES.find((x) => x.code === code)?.dir ?? 'ltr' });
     L = LOCALES[code];
@@ -664,6 +714,11 @@ export function build() {
       out(ipPath(code), ipIndexPage());
       if (IP.count) waSitemap.push({ path: ipPath(code), alts: ipAlts() });
       for (const ch of IP.chapters) for (const item of ch.lessons) if (item.open) { out(ipPath(code, item.slug), ipLessonPage(ch, item)); waSitemap.push({ path: ipPath(code, item.slug), alts: ipAlts(item.slug) }); }
+    }
+    if (YT) {
+      out(ytPath(code), ytIndexPage());
+      waSitemap.push({ path: ytPath(code), alts: ytAlts() });
+      for (const ch of YT.chapters) for (const item of ch.lessons) if (item.open) { out(ytPath(code, item.slug), ytLessonPage(ch, item)); waSitemap.push({ path: ytPath(code, item.slug), alts: ytAlts(item.slug) }); }
     }
     if (WA?.count) {
       out(waPath(code), waIndexPage());
@@ -690,9 +745,9 @@ export function build() {
     result[code] = { pages, ...stats[code] };
   }
   setTranslator(null);
-  WA = null; setWaTranslator(null);
+  WA = null; YT = null; setWaTranslator(null);
   const kakaotalk = buildKakaotalk({ version: VERSION, brandTagline: BRAND_TAGLINE });
-  const koPages = buildKo({ version: VERSION, alternatesFor: (id) => { const a = lessonAlternates(id); delete a.ko; return a; } });
+  const koPages = buildKo({ version: VERSION, alternatesFor: (id) => { const a = lessonAlternates(id); delete a.ko; return a; }, ytAlts });
   const lastmod = lastmodFor(['/', ...koPages.map((x) => x.path), ...sitemap.map((x) => x.path), ...waSitemap.map((x) => x.path)]);
   const lm = (path) => (lastmod[path] ? `<lastmod>${lastmod[path]}</lastmod>` : '');
   const reviewedAlt = (id) => Object.entries(lessonAlternates(id)).filter(([c]) => c === 'ko' || LOCALES[c].REVIEWED[id]);
@@ -700,9 +755,9 @@ export function build() {
 <!-- Korean site (live) + reviewed global pages. Draft translations are noindex and stay out of the sitemap. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url><loc>${SITE_URL}/</loc>${lm('/')}</url>
-${koPages.map(({ path }) => {
+${koPages.map(({ path, alts: kAlts }) => {
     const id = path.match(/^\/learn\/galaxy\/([^/]+)\/$/)?.[1];
-    const alts = id ? reviewedAlt(id) : [];
+    const alts = id ? reviewedAlt(id) : path.startsWith('/learn/youtube/') ? Object.entries(kAlts ?? {}) : [];
     return `  <url><loc>${SITE_URL}${path}</loc>${lm(path)}${alts.length > 1 ? alts.map(([c, p]) => `<xhtml:link rel="alternate" hreflang="${c}" href="${SITE_URL}${p}"/>`).join('') : ''}</url>`;
   }).join('\n')}
 ${sitemap.map(({ path, id }) => `  <url><loc>${SITE_URL}${path}</loc>${lm(path)}${reviewedAlt(id).map(([c, p]) => `<xhtml:link rel="alternate" hreflang="${c}" href="${SITE_URL}${p}"/>`).join('')}</url>`).join('\n')}
@@ -714,7 +769,7 @@ ${waSitemap.map(({ path, alts }) => `  <url><loc>${SITE_URL}${path}</loc>${lm(pa
   mkdirSync(new URL('../admin/data/', import.meta.url), { recursive: true });
   for (const code of Object.keys(LOCALES)) writeFileSync(new URL(`../admin/data/${code}.json`, import.meta.url), JSON.stringify(editData(code)));
   writeFileSync(new URL('../robots.txt', import.meta.url), `User-agent: *\nAllow: /\nDisallow: /admin/\n\nSitemap: ${SITE_URL}/sitemap.xml\n`);
-  return { ...result, indexed: sitemap.length, total: rowsById.size, koPages: koPages.length, kakaotalk, whatsapp, iphone };
+  return { ...result, indexed: sitemap.length, total: rowsById.size, koPages: koPages.length, kakaotalk, whatsapp, iphone, youtube: { langs: ['ko', ...Object.keys(YT_ALL)], lessons: YT_KO?.count, steps: YT_KO?.steps } };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) console.log(build());
