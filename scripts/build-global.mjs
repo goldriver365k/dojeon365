@@ -185,7 +185,7 @@ function footer(draft, alternates = {}, note = '') {
     shareUrl: `${SITE_URL}/${seg(L.code)}/`,
     languagesLabel: UI.languages,
     langLinks: `${langs.join(' · ')} · <a href="${alternates.ko ?? '/'}" hreflang="ko" lang="ko">한국어</a>`,
-    extra: `${draft ? `<p class="draft">${UI.draft}</p>` : ''}${note ? `<p class="draft brand-note">${esc(note)}</p>` : ''}`,
+    extra: `${note ? `<p class="draft brand-note">${esc(note)}</p>` : ''}`,
   })}
 ${AN ? `<div class="consent" data-consent hidden role="region" aria-label="${UI.consentLabel}"><p>${UI.consent}</p><div><button type="button" class="btn btn--primary" data-consent-yes>${UI.consentYes}</button><button type="button" class="btn" data-consent-no>${UI.consentNo}</button></div></div>` : ''}`;
 }
@@ -314,7 +314,7 @@ ${homeCards(L.code, [
   ...(WA && WA.count ? [{ key: 'wa', fam: 'life', href: `/${seg(L.code)}/whatsapp/`, title: WA.text[0], desc: HOME_CARDS[L.code]?.wa ?? WA.text[1] }] : []),
 ])}
 </main>
-${footer(true, alternates)}
+${footer(false, alternates)}
 </body>
 </html>
 `;
