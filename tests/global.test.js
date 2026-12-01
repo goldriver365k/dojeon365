@@ -34,7 +34,7 @@ test('영어 단계 수는 한국어 카드 수와 같고, 한 단계에 문장 
   }
 });
 
-test('검수 전 페이지는 noindex, 사이트맵에 없음, 면책 문구 있음', () => {
+test('공개된 해외 갤럭시 수업(완성 번역)은 색인 허용·사이트맵 포함, 면책 문구 있음', () => {
   const sitemap = readFileSync('sitemap.xml', 'utf8');
   for (const [id, en] of Object.entries(EN.LESSONS)) {
     const f = `en/galaxy/${EN.TITLES[id][0]}/index.html`;
@@ -43,10 +43,8 @@ test('검수 전 페이지는 noindex, 사이트맵에 없음, 면책 문구 있
     assert.match(html, /<link rel="canonical" href="https:\/\/digistep365\.com\/en\/galaxy\//);
     assert.match(html, /hreflang="x-default"/);
     assert.ok(html.includes(FOOTER.en.notice), '영어 하단 안내 문구');
-    if (!REVIEWED[id]) {
-      assert.match(html, /<meta name="robots" content="noindex/);
-      assert.ok(!sitemap.includes(`/en/galaxy/${EN.TITLES[id][0]}/`), id);
-    }
+    assert.doesNotMatch(html, /name="robots" content="noindex/, id);
+    assert.ok(sitemap.includes(`/en/galaxy/${EN.TITLES[id][0]}/`), id);
   }
   assert.equal(LANGUAGES.length, 20);
 });
@@ -83,7 +81,7 @@ test('영어 연습 그림에 한글이 남지 않는다(남으면 그림을 빼
 
 const { LOCALES } = await import('../scripts/build-global.mjs');
 const OTHER = Object.fromEntries(Object.entries(LOCALES).filter(([c]) => c !== 'en').map(([c, L]) => [c, { html: c, disclaimer: FOOTER[c].notice.replace(/&/g, '&amp;') }]));
-for (const [code, cfg] of Object.entries(OTHER)) test(`${code}: 단계 수 일치, 한 단계 한 문장, noindex, 면책 문구, 영어와 hreflang 연결`, async () => {
+for (const [code, cfg] of Object.entries(OTHER)) test(`${code}: 단계 수 일치, 한 단계 한 문장, 색인 허용, 면책 문구, 영어와 hreflang 연결`, async () => {
   const ES = await import(`../i18n/${code}/galaxy.js`);
   const { REVIEWED: ESR } = await import(`../i18n/${code}/review.js`);
   for (const [id, es] of Object.entries(ES.LESSONS)) {
@@ -93,7 +91,7 @@ for (const [code, cfg] of Object.entries(OTHER)) test(`${code}: 단계 수 일�
     for (const [text] of es.steps) assert.ok(!/\. [A-ZÁÉÍÓÚÂÊÔÃÕÇ¡¿]/.test(text), `${id} — ${text}`);
     const html = readFileSync(`${code.toLowerCase()}/galaxy/${ES.TITLES[id][0]}/index.html`, 'utf8');
     assert.match(html, new RegExp(`<html lang="${cfg.html}"`));
-    if (!ESR[id]) assert.match(html, /<meta name="robots" content="noindex/);
+    assert.doesNotMatch(html, /name="robots" content="noindex/, `${code} ${id}`);
     assert.ok(html.includes(cfg.disclaimer), `${code} 면책 문구`);
     assert.ok(html.includes(`hreflang="en" href="https://digistep365.com/en/galaxy/${EN.TITLES[id][0]}/"`), `${code}→en ${id}`);
     const en = readFileSync(`en/galaxy/${EN.TITLES[id][0]}/index.html`, 'utf8');

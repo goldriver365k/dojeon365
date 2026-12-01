@@ -1,4 +1,4 @@
-// 20 languages for the global site. status: live (reviewed) / draft (written, not reviewed → noindex) / planned
+// 20 languages for the global site. status: live (reviewed) / draft (complete translation, published and indexed; not yet reviewed by a person) / planned
 // Only reviewed pages go into the sitemap. Machine translation is never published as reviewed.
 export const SITE_URL = 'https://digistep365.com';
 // 로고 옆 문구: 모든 언어에서 똑같이 쓴다(로고 통일). 화면 읽기 프로그램을 위해 lang="en"으로 표시한다.

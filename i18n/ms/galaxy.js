@@ -99,7 +99,7 @@ export const TITLES = {
   'g22-ring': ['nada-dering-tidak-berbunyi', 'Apabila nada dering tidak berbunyi'], 'g22-network': ['tiada-panggilan-internet', 'Apabila panggilan atau Internet tidak berfungsi'],
   'g22-charge': ['tidak-mengecas', 'Apabila telefon tidak mengecas'], 'g22-hot': ['telefon-panas', 'Apabila telefon panas'],
   'g22-freeze': ['skrin-tergantung', 'Apabila skrin tergantung'], 'g22-water': ['telefon-basah', 'Perkara disemak jika telefon basah'],
-  'g22-members': ['diagnostik-samsung-members', 'Diagnostik dengan Samsung Members'], 'g22-service': ['sebelum-ke-pusat-servis', 'Mencatat model dan masalah sebelum ke pusat servis'],
+  'g22-members': ['diagnostik-samsung-members', 'Diagnostik telefon dengan Samsung Members'], 'g22-service': ['sebelum-ke-pusat-servis', 'Mencatat model dan masalah sebelum ke pusat servis'],
 };
 
 const PHONE = open('Telefon');

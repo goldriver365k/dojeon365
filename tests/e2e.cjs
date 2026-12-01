@@ -366,7 +366,7 @@ async function main() {
   await page.waitForSelector('.bar:not([hidden])');
   const visibleSteps = () => page.locator('.step:visible').count();
   check('영어 수업: 한 번에 한 단계', (await visibleSteps()) === 1);
-  check('영어 수업: 검수 전 noindex', (await page.getAttribute('meta[name=robots]', 'content'))?.includes('noindex'));
+  check('영어 수업: 색인 허용(noindex 없음)', (await page.locator('meta[name=robots]').count()) === 0);
   for (let k = 0; k < 5; k++) await page.click('[data-next]');
   check('영어 수업: 마지막 단계 버튼 Done', (await page.textContent('[data-next]')).trim() === 'Done');
   await page.click('[data-next]');

@@ -213,12 +213,15 @@ function lessonPage(ch, l, t, en, all) {
   const n = en.steps.length;
   const sibling = all.filter((x) => x.en);
   const nextLesson = sibling[sibling.findIndex((x) => x.l.id === l.id) + 1];
-  const draft = status(l.id) !== 'reviewed';
   const alternates = lessonAlternates(l.id);
   const seo = SEO[L.code];
   const seoTitle = seo ? (l.id.startsWith('g22-') ? seo.help(t[1]) : seo.how(t[1])) : UI.lessonTitle(t[1]);
-  const seoDesc = seo && en.desc.length + seo.tail.length < 158 ? `${en.desc}${seo.join ?? ' '}${seo.tail}` : en.desc;
-  return `${head({ title: `${seoTitle} | ${UI.brand}`, desc: seoDesc, path, index: !draft, crumbs, alternates })}
+  // description = the lesson summary, then (while it fits in ~155 characters) its first step and the free-guide line, so short CJK summaries are not thin
+  const joiner = seo?.join ?? ' ';
+  let seoDesc = en.desc;
+  for (const part of [en.steps[0]?.[0], seo?.tail]) if (part && seoDesc.length + joiner.length + part.length <= 155) seoDesc += joiner + part;
+  const ld = { '@type': 'LearningResource', name: t[1], description: seoDesc, url: `${SITE_URL}${path}`, inLanguage: L.code, isAccessibleForFree: true, learningResourceType: 'Step-by-step guide', teaches: 'Samsung Galaxy', provider: { '@type': 'Organization', name: 'DigiStep365', url: `${SITE_URL}/` } };
+  return `${head({ title: `${seoTitle} | ${UI.brand}`, desc: seoDesc, path, index: true, crumbs, alternates, ld })}
 <body>
 ${header()}
 <main class="page" id="main" data-lesson="${l.id}">
@@ -252,7 +255,7 @@ ${en.check ? `<p class="step__note">${esc(en.check)}</p>` : ''}
   <button type="button" class="btn" data-listen>${UI.listen}</button>
   <button type="button" class="btn btn--primary" data-next data-next-label="${UI.next}" data-done-label="${UI.done}">${UI.next}</button>
 </nav>
-${footer(draft, alternates)}
+${footer(false, alternates)}
 </body>
 </html>
 `;
@@ -266,7 +269,8 @@ function galaxyIndex(groups) {
   const ready = groups.reduce((a, g) => a + g.lessons.filter((x) => x.en && x.t).length, 0);
   const total = groups.reduce((a, g) => a + g.lessons.length, 0);
   const alternates = allLangs('galaxy/');
-  return `${head({ title: `${UI.indexTitle} | ${UI.brand}`, desc: UI.indexDesc, path: base, index: false, crumbs, alternates })}
+  const desc = UI.indexDesc.length <= 160 ? UI.indexDesc : UI.indexDesc.replace(/\s*[^.。!?]+[.。!?]\s*$/, '');
+  return `${head({ title: `${UI.indexTitle} | ${UI.brand}`, desc, path: base, index: true, crumbs, alternates })}
 <body>
 ${header()}
 <main class="page" id="main">
@@ -497,7 +501,7 @@ function privacyPage() {
   const alternates = allLangs('privacy/');
   const path = `/${seg(L.code)}/privacy/`;
   const F = { ...FOOTER.en, ...FOOTER[L.code] };
-  return `${head({ title: `${F.privacy} | ${UI.brand}`, desc: UI.privacyDesc, path, index: false, crumbs: [[UI.home, `/${seg(L.code)}/`], [F.privacy, path]], alternates })}
+  return `${head({ title: `${F.privacy} | ${UI.brand}`, desc: UI.privacyDesc, path, index: true, crumbs: [[UI.home, `/${seg(L.code)}/`], [F.privacy, path]], alternates })}
 <body>
 ${header()}
 <main class="page" id="main">
@@ -527,7 +531,7 @@ function termsPage() {
   const alternates = allLangs('terms/');
   const path = `/${seg(L.code)}/terms/`;
   const F = { ...FOOTER.en, ...FOOTER[L.code] };
-  return `${head({ title: `${F.terms} | ${UI.brand}`, desc: F.termsDesc, path, index: false, crumbs: [[UI.home, `/${seg(L.code)}/`], [F.terms, path]], alternates })}
+  return `${head({ title: `${F.terms} | ${UI.brand}`, desc: F.termsDesc, path, index: true, crumbs: [[UI.home, `/${seg(L.code)}/`], [F.terms, path]], alternates })}
 <body>
 ${header()}
 <main class="page" id="main">
@@ -566,7 +570,7 @@ function adminPage(rows) {
 <p>기준: ${esc(BASE.model)} · ${esc(BASE.software)} · 확인 ${esc(BASE.checked)}</p>
 <h2>언어</h2>
 <table><thead><tr><th>코드</th><th>언어</th><th>상태</th></tr></thead><tbody>
-${LANGUAGES.map((x) => `<tr><td>${x.code}</td><td lang="${x.code}"${x.dir ? ` dir="${x.dir}"` : ''}>${esc(x.name)}</td><td>${x.status === 'live' ? '운영' : x.status === 'draft' ? '초안(noindex)' : '예정'}</td></tr>`).join('')}
+${LANGUAGES.map((x) => `<tr><td>${x.code}</td><td lang="${x.code}"${x.dir ? ` dir="${x.dir}"` : ''}>${esc(x.name)}</td><td>${x.status === 'live' ? '운영' : x.status === 'draft' ? '공개(사람 검수 전)' : '예정'}</td></tr>`).join('')}
 </tbody></table>
 <h2>수업별 상태</h2>
 <table class="rows"><thead><tr><th>분류</th><th>수업</th>${codes.map((c) => `<th>${c}</th>`).join('')}<th>층·지원 조건</th></tr></thead><tbody>
@@ -710,6 +714,7 @@ export function build() {
     out(`/${seg(code)}/galaxy/`, galaxyIndex(groups));
     out(`/${seg(code)}/privacy/`, privacyPage());
     out(`/${seg(code)}/terms/`, termsPage());
+    for (const sub of ['galaxy/', 'privacy/', 'terms/']) waSitemap.push({ path: `/${seg(code)}/${sub}`, alts: allLangs(sub) });
     if (IP) {
       out(ipPath(code), ipIndexPage());
       if (IP.count) waSitemap.push({ path: ipPath(code), alts: ipAlts() });
@@ -739,7 +744,7 @@ export function build() {
         out(path, lessonPage(ch, x.l, x.t, x.en, lessons));
         pages++;
         rowsById.get(x.l.id).langs[code] = { path, status: status(x.l.id), pics: stats[code].pictures - before, steps: stats[code].steps - beforeSteps };
-        if (status(x.l.id) === 'reviewed') sitemap.push({ path, id: x.l.id });
+        sitemap.push({ path, id: x.l.id });
       }
     }
     result[code] = { pages, ...stats[code] };
@@ -747,17 +752,18 @@ export function build() {
   setTranslator(null);
   WA = null; YT = null; setWaTranslator(null);
   const kakaotalk = buildKakaotalk({ version: VERSION, brandTagline: BRAND_TAGLINE });
-  const koPages = buildKo({ version: VERSION, alternatesFor: (id) => { const a = lessonAlternates(id); delete a.ko; return a; }, ytAlts });
+  const koPages = buildKo({ version: VERSION, alternatesFor: (id) => { const a = lessonAlternates(id); delete a.ko; return a; }, ytAlts, ipAlts });
   const lastmod = lastmodFor(['/', ...koPages.map((x) => x.path), ...sitemap.map((x) => x.path), ...waSitemap.map((x) => x.path)]);
   const lm = (path) => (lastmod[path] ? `<lastmod>${lastmod[path]}</lastmod>` : '');
-  const reviewedAlt = (id) => Object.entries(lessonAlternates(id)).filter(([c]) => c === 'ko' || LOCALES[c].REVIEWED[id]);
+  // every built lesson is a complete translation: all language versions are listed (the review log is kept for the admin page only)
+  const reviewedAlt = (id) => Object.entries(lessonAlternates(id));
   writeFileSync(new URL('../sitemap.xml', import.meta.url), `<?xml version="1.0" encoding="UTF-8"?>
-<!-- Korean site (live) + reviewed global pages. Draft translations are noindex and stay out of the sitemap. -->
+<!-- Korean site + every published global page (complete translations), with hreflang alternates. Admin pages stay out. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url><loc>${SITE_URL}/</loc>${lm('/')}</url>
 ${koPages.map(({ path, alts: kAlts }) => {
     const id = path.match(/^\/learn\/galaxy\/([^/]+)\/$/)?.[1];
-    const alts = id ? reviewedAlt(id) : path.startsWith('/learn/youtube/') ? Object.entries(kAlts ?? {}) : [];
+    const alts = id ? reviewedAlt(id) : /^\/learn\/(youtube|iphone)\//.test(path) ? Object.entries(kAlts ?? {}) : [];
     return `  <url><loc>${SITE_URL}${path}</loc>${lm(path)}${alts.length > 1 ? alts.map(([c, p]) => `<xhtml:link rel="alternate" hreflang="${c}" href="${SITE_URL}${p}"/>`).join('') : ''}</url>`;
   }).join('\n')}
 ${sitemap.map(({ path, id }) => `  <url><loc>${SITE_URL}${path}</loc>${lm(path)}${reviewedAlt(id).map(([c, p]) => `<xhtml:link rel="alternate" hreflang="${c}" href="${SITE_URL}${p}"/>`).join('')}</url>`).join('\n')}

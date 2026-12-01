@@ -255,7 +255,7 @@ ${footer(course.key)}
 function hubPage() {
   const path = '/learn/';
   const crumbs = [['처음 화면', '/'], ['모든 수업', path]];
-  const total = KO_COURSES.reduce((a, c) => a + c.chapters.reduce((b, ch) => b + ch.lessons.length, 0), 0);
+  const total = KO_COURSES.reduce((a, c) => a + c.chapters.reduce((b, ch) => b + ch.lessons.length, 0), 0) + (IP_KO?.count ?? 0) + (YT?.count ?? 0);
   const ld = { '@type': 'ItemList', name: '어르신 무료 스마트폰 교육 과정', itemListElement: KO_COURSES.map((c, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE_URL}/learn/${c.key}/`, name: c.title })) };
   return `${head({ title: HUB_SEO.title(total), desc: HUB_SEO.desc(total), path, crumbs, ld })}
 <body>
@@ -274,6 +274,7 @@ ${KO_COURSES.map((c) => `<section class="cat fam-${COURSE_FAM[c.key] ?? 'basic'}
   <p class="cat__desc">${esc(c.desc)} · 수업 ${c.chapters.reduce((a, ch) => a + ch.lessons.length, 0)}개</p>
   <ul class="lessons">${c.chapters.slice(0, 6).map((ch) => `<li><a href="/learn/${c.key}/#c${two(ch.num)}">${esc(chapterTitle(ch))}<span>${ch.lessons.length}개</span></a></li>`).join('')}${c.chapters.length > 6 ? `<li><a href="/learn/${c.key}/">목차 ${c.chapters.length}개 모두 보기</a></li>` : ''}</ul>
 </section>`).join('\n')}
+${IP_HUB()}
 ${YT_HUB()}
 </div>
 </main>
@@ -356,7 +357,7 @@ const ipFooter = () => `${koFooter({ extra: `<p class="draft brand-note">${esc(I
 function ipKoLanding(ip, enOpen) {
   const path = '/learn/iphone/';
   const crumbs = [['처음 화면', '/'], ['모든 수업', '/learn/'], [ip.text.title, path]];
-  const alternates = ip.count && enOpen('') ? { en: '/en/iphone/' } : {};
+  const alternates = IP_ALTS ? IP_ALTS('') : ip.count && enOpen('') ? { en: '/en/iphone/' } : {};
   const desc = `초보자를 위한 아이폰 사용설명서: 아이폰 전원 켜기, 전화·문자, 화면 캡처, 사진 보내기, 글씨 크게 하기, 와이파이, Siri까지 아이폰 사용법 ${ip.total}가지를 그림으로 한 단계씩 배워요.`.slice(0, 158);
   return `${head({ title: '아이폰 사용법 – 초보자를 위한 아이폰 사용설명서 | DigiStep365', desc, path, crumbs, alternates, index: ip.count > 0 })}
 <body>
@@ -375,7 +376,7 @@ function ipKoLesson(ip, ch, item, enOpen) {
   const path = `/learn/iphone/${item.slug}/`;
   const crumbs = [['처음 화면', '/'], ['모든 수업', '/learn/'], [ip.text.title, '/learn/iphone/'], [ch.title, `/learn/iphone/#c${two(ch.num)}`], [item.title, path]];
   const open = ch.lessons.filter((x) => x.open); const nx = open[open.findIndex((x) => x.id === item.id) + 1];
-  const alternates = enOpen(item.slug) ? { en: `/en/iphone/${item.slug}/` } : {};
+  const alternates = IP_ALTS ? IP_ALTS(item.slug) : enOpen(item.slug) ? { en: `/en/iphone/${item.slug}/` } : {};
   const desc = ipLessonDesc(ip, item);
   const ld = { '@type': 'LearningResource', name: ipName(item.title), description: desc, url: `${SITE_URL}${path}`, inLanguage: 'ko', isAccessibleForFree: true, learningResourceType: '단계별 그림 안내', teaches: '아이폰 사용법', provider: { '@type': 'Organization', name: 'DigiStep365', url: `${SITE_URL}/` } };
   return `${head({ title: `${ipName(item.title)} — 그림으로 쉽게 | DigiStep365`, desc, path, crumbs, alternates, ld })}
@@ -390,9 +391,15 @@ ${ipFooter()}
 }
 
 /* ---------- 유튜브 사용법(국내·해외 공통): 전체 목차 + 수업 100개 ---------- */
-let YT = null; let YT_ALTS = () => ({});
+let YT = null; let YT_ALTS = () => ({}); let IP_ALTS = null;
 const YT_UI = IP_UI;
 const ytFooter = () => `${koFooter({ extra: `<p class="draft brand-note">${esc(YT_KO.disclaimer)}</p>` })}\n${koConsent()}`;
+let IP_KO = null;
+const IP_HUB = () => (IP_KO && IP_KO.count ? `<section class="cat fam-basic">
+  <h3><a href="/learn/iphone/">${esc(IP_KO.text.title)}</a></h3>
+  <p class="cat__desc">${esc(IP_KO.text.sub)} · 수업 ${IP_KO.count}개</p>
+  <ul class="lessons">${IP_KO.chapters.slice(0, 6).map((ch) => `<li><a href="/learn/iphone/#c${two(ch.num)}">${esc(ch.title)}<span>${ch.lessons.filter((l) => l.open).length}개</span></a></li>`).join('')}<li><a href="/learn/iphone/">목차 ${IP_KO.chapters.length}개 모두 보기</a></li></ul>
+</section>` : '');
 const YT_HUB = () => (YT ? `<section class="cat fam-life">
   <h3><a href="/learn/youtube/">${esc(YT.ui.title)}</a></h3>
   <p class="cat__desc">${esc(YT.ui.card)} · 수업 ${YT.count}개</p>
@@ -502,9 +509,9 @@ ${koFooter()}
  * @param {{version:string, alternatesFor:(id:string)=>Record<string,string>}} opt  alternatesFor: 갤럭시 수업의 해외 언어 주소
  * @returns {string[]} 만든 페이지 주소(사이트맵용)
  */
-export function buildKo({ version, alternatesFor, ytAlts = () => ({}) }) {
+export function buildKo({ version, alternatesFor, ytAlts = () => ({}), ipAlts = null }) {
   VERSION_REF.v = version;
-  YT = ytCourse('ko'); YT_ALTS = ytAlts;
+  YT = ytCourse('ko'); YT_ALTS = ytAlts; IP_ALTS = ipAlts; IP_KO = iphoneCourse('ko');
   setTranslator(null);
   const root = new URL('../learn/', import.meta.url);
   rmSync(root, { recursive: true, force: true });
@@ -519,8 +526,8 @@ export function buildKo({ version, alternatesFor, ytAlts = () => ({}) }) {
   const ip = { ...iphoneCourse('ko'), version };
   const ipEn = iphoneCourse('en');
   const enOpen = (slug) => (slug ? ipEn.chapters.some((c) => c.lessons.some((l) => l.slug === slug && l.open)) : ipEn.count > 0);
-  out('/learn/iphone/', ipKoLanding(ip, enOpen)); if (ip.count) paths.push({ path: '/learn/iphone/', alts: enOpen('') ? { en: '/en/iphone/' } : {} });
-  for (const ch of ip.chapters) for (const item of ch.lessons) if (item.open) { out(`/learn/iphone/${item.slug}/`, ipKoLesson(ip, ch, item, enOpen)); paths.push({ path: `/learn/iphone/${item.slug}/`, alts: enOpen(item.slug) ? { en: `/en/iphone/${item.slug}/` } : {} }); }
+  out('/learn/iphone/', ipKoLanding(ip, enOpen)); if (ip.count) paths.push({ path: '/learn/iphone/', alts: IP_ALTS ? IP_ALTS('') : enOpen('') ? { en: '/en/iphone/' } : {} });
+  for (const ch of ip.chapters) for (const item of ch.lessons) if (item.open) { out(`/learn/iphone/${item.slug}/`, ipKoLesson(ip, ch, item, enOpen)); paths.push({ path: `/learn/iphone/${item.slug}/`, alts: IP_ALTS ? IP_ALTS(item.slug) : enOpen(item.slug) ? { en: `/en/iphone/${item.slug}/` } : {} }); }
   // 유튜브 사용법(수업 100개)
   out('/learn/youtube/', ytKoLanding(YT)); paths.push({ path: '/learn/youtube/', alts: ytAlts('') });
   for (const ch of YT.chapters) for (const item of ch.lessons) if (item.open) { out(`/learn/youtube/${item.slug}/`, ytKoLesson(YT, ch, item)); paths.push({ path: `/learn/youtube/${item.slug}/`, alts: ytAlts(item.slug) }); }
