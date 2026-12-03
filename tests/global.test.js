@@ -9,6 +9,7 @@ import { LANGUAGES } from '../i18n/languages.js';
 import { REVIEWED } from '../i18n/en/review.js';
 import { SITE_CONFIG } from '../i18n/site-config.js';
 import { FOOTER } from '../i18n/footer.js';
+import { readSitemap } from './_sitemap.js';
 
 test('해외용 수업마다 영어 제목·주소가 있고 한국 전용 수업은 빠진다', () => {
   const slugs = new Set();
@@ -35,7 +36,7 @@ test('영어 단계 수는 한국어 카드 수와 같고, 한 단계에 문장 
 });
 
 test('공개된 해외 갤럭시 수업(완성 번역)은 색인 허용·사이트맵 포함, 면책 문구 있음', () => {
-  const sitemap = readFileSync('sitemap.xml', 'utf8');
+  const sitemap = readSitemap();
   for (const [id, en] of Object.entries(EN.LESSONS)) {
     const f = `en/galaxy/${EN.TITLES[id][0]}/index.html`;
     assert.ok(existsSync(f), f);
@@ -104,7 +105,7 @@ for (const [code, cfg] of Object.entries(OTHER)) test(`${code}: 단계 수 일�
 
 test('국내 사이트: 수업마다 검색용 정적 페이지가 있고 사이트맵에 들어 있다', async () => {
   const { KO_COURSES, koLessonPath, howTo } = await import('../scripts/build-ko.mjs');
-  const sitemap = readFileSync('sitemap.xml', 'utf8');
+  const sitemap = readSitemap();
   let n = 0;
   for (const c of KO_COURSES) for (const ch of c.chapters) for (const l of ch.lessons) {
     const p = koLessonPath(c.key, l.id);

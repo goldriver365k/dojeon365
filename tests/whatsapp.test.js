@@ -5,6 +5,7 @@ import { loadCatalog, publishProblems, isPublic, draw, TWO_EN, WA_TEXT, waCourse
 import { LESSONS_EN } from '../data/whatsapp/lessons-en.mjs';
 import { LANGUAGES } from '../i18n/languages.js';
 import { hasCourse, regionOf } from '../i18n/regions.js';
+import { readSitemap } from './_sitemap.js';
 
 const cat = loadCatalog();
 const all = cat.chapters.flatMap((c) => c.lessons);
@@ -45,7 +46,7 @@ test('검수·공개하지 않은 수업은 공개하지 않는다(지금 공개
     assert.equal(existsSync(dir), pub > 0, code);
     if (!pub) assert.doesNotMatch(readFileSync(`${code.toLowerCase()}/index.html`, 'utf8'), /\/whatsapp\//, code);
   }
-  const sm = readFileSync('sitemap.xml', 'utf8');
+  const sm = readSitemap();
   const pubEn = all.filter((l) => isPublic(l, 'en')).length;
   assert.equal((sm.match(/\/en\/whatsapp\//g) ?? []).length > 0, pubEn > 0);
   const l = all.find((x) => x.essential);

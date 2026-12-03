@@ -129,12 +129,17 @@ function head({ title, desc, path, crumbs, alternates, ld: extra, index = true }
 ${koSeoMeta()}${index ? '' : '<meta name="robots" content="noindex, follow">\n'}<title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${url}">
-${Object.keys(alts).length ? `<link rel="alternate" hreflang="ko" href="${url}">\n${Object.entries(alts).map(([c, p]) => `<link rel="alternate" hreflang="${c}" href="${SITE_URL}${p}">`).join('\n')}\n${alts.en ? `<link rel="alternate" hreflang="x-default" href="${SITE_URL}${alts.en}">\n` : ''}` : ''}<meta property="og:type" content="article">
+${Object.keys(alts).length ? `<link rel="alternate" hreflang="ko" href="${url}">\n${Object.entries(alts).filter(([c]) => c !== 'ko').map(([c, p]) => `<link rel="alternate" hreflang="${c}" href="${SITE_URL}${p}">`).join('\n')}\n${alts.en ? `<link rel="alternate" hreflang="x-default" href="${SITE_URL}${alts.en}">\n` : ''}` : ''}<meta property="og:type" content="article">
 <meta property="og:site_name" content="DigiStep365">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${url}">
-<meta property="og:image" content="${SITE_URL}/assets/icon-512.png">
+<meta property="og:image" content="${SITE_URL}/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="DigiStep365 — 누구나 쉽게 배우는 디지털 세상">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="${SITE_URL}/assets/og-image.png">
 <meta property="og:locale" content="ko_KR">
 <link rel="icon" href="/assets/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -359,7 +364,8 @@ function ipKoLanding(ip, enOpen) {
   const crumbs = [['처음 화면', '/'], ['모든 수업', '/learn/'], [ip.text.title, path]];
   const alternates = IP_ALTS ? IP_ALTS('') : ip.count && enOpen('') ? { en: '/en/iphone/' } : {};
   const desc = `초보자를 위한 아이폰 사용설명서: 아이폰 전원 켜기, 전화·문자, 화면 캡처, 사진 보내기, 글씨 크게 하기, 와이파이, Siri까지 아이폰 사용법 ${ip.total}가지를 그림으로 한 단계씩 배워요.`.slice(0, 158);
-  return `${head({ title: '아이폰 사용법 – 초보자를 위한 아이폰 사용설명서 | DigiStep365', desc, path, crumbs, alternates, index: ip.count > 0 })}
+  const ld = { '@type': 'Course', name: '아이폰 사용법', description: desc, url: `${SITE_URL}${path}`, inLanguage: 'ko', isAccessibleForFree: true, educationalLevel: '초급', audience: { '@type': 'Audience', audienceType: '스마트폰 초보·어르신' }, numberOfLessons: ip.count, provider: { '@type': 'Organization', name: 'DigiStep365', url: `${SITE_URL}/` }, offers: { '@type': 'Offer', price: 0, priceCurrency: 'KRW', category: 'Free' }, hasCourseInstance: { '@type': 'CourseInstance', courseMode: 'online', courseWorkload: 'PT10M' } };
+  return `${head({ title: '아이폰 사용법 – 초보자를 위한 아이폰 사용설명서 | DigiStep365', desc, path, crumbs, alternates, index: ip.count > 0, ld })}
 <body>
 ${header()}
 <main class="page" id="main">
@@ -444,11 +450,13 @@ ${ytFooter()}
 export function updateKoIndex() {
   const f = new URL('../index.html', import.meta.url);
   let html = readFileSync(f, 'utf8');
-  const total = KO_COURSES.reduce((a, c) => a + c.chapters.reduce((b, ch) => b + ch.lessons.length, 0), 0);
+  const total = KO_COURSES.reduce((a, c) => a + c.chapters.reduce((b, ch) => b + ch.lessons.length, 0), 0) + (IP_KO?.count ?? 0) + (YT?.count ?? 0);
+  // 교육 과정 목록: 첫 화면 카드 순서 그대로(아이폰·유튜브 포함)
+  const homeCourses = CATEGORIES.filter((c) => c.ready).map((c) => ({ url: c.href.startsWith('#/') ? `/learn/${c.href.slice(2)}/` : c.href, name: c.title }));
   const homeLd = { '@context': 'https://schema.org', '@graph': [
     { '@type': 'WebSite', '@id': `${SITE_URL}/#website`, name: 'DigiStep365', alternateName: ['디지스텝365', '도전, 디지털세상'], url: `${SITE_URL}/`, inLanguage: 'ko', description: HOME_SEO.desc, publisher: { '@id': `${SITE_URL}/#org` } },
-    { '@type': 'EducationalOrganization', '@id': `${SITE_URL}/#org`, name: 'DigiStep365', url: `${SITE_URL}/`, logo: `${SITE_URL}/assets/icon-512.png`, slogan: '누구나 쉽게, 매일 한 걸음씩.', email: CONTACT_EMAIL, description: '어르신과 스마트폰 초보를 위한 무료 디지털 교육 플랫폼' },
-    { '@type': 'ItemList', name: '교육 과정', itemListElement: KO_COURSES.map((c, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE_URL}/learn/${c.key}/`, name: c.title })) },
+    { '@type': 'EducationalOrganization', '@id': `${SITE_URL}/#org`, name: 'DigiStep365', url: `${SITE_URL}/`, logo: { '@type': 'ImageObject', url: `${SITE_URL}/assets/icon-512.png`, width: 512, height: 512 }, slogan: '누구나 쉽게, 매일 한 걸음씩.', email: CONTACT_EMAIL, description: '어르신과 스마트폰 초보를 위한 무료 디지털 교육 플랫폼' },
+    { '@type': 'ItemList', name: '교육 과정', itemListElement: homeCourses.map((c, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE_URL}${c.url}`, name: c.name })) },
   ] };
   const seo = `<!-- seo:start (build-ko.mjs가 만듦) -->\n${koSeoMeta()}<script type="application/ld+json">${JSON.stringify(homeLd)}</script>\n<!-- seo:end -->`;
   // 첫 화면 hreflang: 한국어 + 19개 언어 첫 화면(서로 연결), x-default = 영어

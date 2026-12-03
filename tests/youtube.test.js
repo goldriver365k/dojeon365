@@ -7,6 +7,7 @@ import { renderYouTube, setYtTranslator } from '../assets/youtube-screens.js';
 import { CATEGORIES } from '../data/categories.js';
 import { LANGUAGES } from '../i18n/languages.js';
 import { hasCourse } from '../i18n/regions.js';
+import { readSitemap } from './_sitemap.js';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const lessons = CHAPTERS.flatMap((c) => c.lessons);
@@ -93,7 +94,7 @@ test('검색 설정: 한국어 제목·설명은 지시서 그대로, 수업마�
     assert.match(html, /data-stop-label=/);
     assert.match(html, /data-novoice/);
   }
-  const sm = read('sitemap.xml');
+  const sm = readSitemap();
   assert.ok(sm.includes('/learn/youtube/install/'));
   for (const c of GLOBAL) assert.ok(sm.includes(`/${c === 'zh-Hans' ? 'zh-hans' : c === 'zh-Hant' ? 'zh-hant' : c}/youtube/`) || sm.includes(`/${c}/youtube/`), c);
 });

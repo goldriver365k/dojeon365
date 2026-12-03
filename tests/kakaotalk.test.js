@@ -7,6 +7,7 @@ import { pathToFileURL } from 'node:url';
 import { loadCatalog, publishProblems, toLesson, kakaoCourse, STATUS, DISCLAIMER, stats } from '../scripts/build-kakaotalk.mjs';
 import { CATEGORIES } from '../data/categories.js';
 import { LANGUAGES } from '../i18n/languages.js';
+import { readSitemap } from './_sitemap.js';
 
 const cat = loadCatalog();
 const all = cat.chapters.flatMap((c) => c.lessons);
@@ -55,7 +56,7 @@ test('지금 저장소: 공개 조건을 갖춘 수업만 공개, 공개 수업�
   const s = stats(cat);
   const pub = kakaoCourse({ catalog: cat, onlyPublic: true }).CHAPTERS.flatMap((c) => c.lessons);
   assert.equal(pub.length, s.public);
-  const sm = readFileSync('sitemap.xml', 'utf8');
+  const sm = readSitemap();
   assert.equal((sm.match(/<loc>[^<]*\/learn\/kakaotalk\/[^<]*<\/loc>/g) ?? []).length, s.public ? s.public + 1 : 0);
   assert.equal(existsSync('learn/kakaotalk/index.html'), s.public > 0);
   for (const l of all) assert.equal(existsSync(`learn/kakaotalk/${l.id}/index.html`), pub.some((p) => p.id === l.id), l.id);
@@ -72,7 +73,7 @@ test('해외 19개 언어: 카카오톡 메뉴·교육·링크·사이트맵·�
       assert.doesNotMatch(h, /\/learn\/kakaotalk|#\/kakaotalk|kakaotalk\/public\.js|카카오톡 사용법/, p);
     }
   }
-  const sm = readFileSync('sitemap.xml', 'utf8');
+  const sm = readSitemap();
   assert.doesNotMatch(sm, /hreflang="(?!ko)[^"]+" href="[^"]*kakaotalk/);
   assert.equal(readFileSync('scripts/build-global.mjs', 'utf8').includes('kakaoCourse'), false, '해외 빌드는 카카오톡 수업 자료를 쓰지 않음');
 });

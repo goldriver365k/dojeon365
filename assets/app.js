@@ -1,5 +1,5 @@
 /**
- * 편한자판 시니어 교육 플랫폼 — 화면 코드
+ * DigiStep365 시니어 교육 플랫폼 — 화면 코드
  *
  * 주소(해시)
  *   #/                         홈(카테고리 5개)
@@ -12,26 +12,26 @@
  *
  * 진행 상황과 글씨 크기는 이 기기의 localStorage 에만 저장한다(서버로 보내지 않음).
  */
-import { CATEGORIES } from '../data/categories.js?v=20261201.1143';
-import { CHAPTERS, GROUPS, findLesson as findGalaxyLesson, allLessons } from '../data/galaxy/index.js?v=20261201.1143';
-import * as DIGITAL from '../data/digital/index.js?v=20261201.1143';
-import * as AI from '../data/ai/index.js?v=20261201.1143';
-import * as SCAM from '../data/scam/index.js?v=20261201.1143';
-import * as CREATIVE from '../data/creative/index.js?v=20261201.1143';
-import * as CAREER from '../data/career/index.js?v=20261201.1143';
+import { CATEGORIES } from '../data/categories.js?v=20261203.0355';
+import { CHAPTERS, GROUPS, findLesson as findGalaxyLesson, allLessons } from '../data/galaxy/index.js?v=20261203.0355';
+import * as DIGITAL from '../data/digital/index.js?v=20261203.0355';
+import * as AI from '../data/ai/index.js?v=20261203.0355';
+import * as SCAM from '../data/scam/index.js?v=20261203.0355';
+import * as CREATIVE from '../data/creative/index.js?v=20261203.0355';
+import * as CAREER from '../data/career/index.js?v=20261203.0355';
 /** 목차형 과정(생활 디지털 연습장·시니어 AI 교실): 주소 #/<키> */
-import * as KAKAO from '../data/kakaotalk/public.js?v=20261201.1143';
+import * as KAKAO from '../data/kakaotalk/public.js?v=20261203.0355';
 // 카카오톡 사용법: 국내 전용. 공개된(실제 화면·검수 완료) 수업만 카드가 있고 나머지는 ‘수업 준비 중’
 const COURSES = { kakaotalk: KAKAO, digital: DIGITAL, ai: AI, scam: SCAM, creative: CREATIVE, career: CAREER };
-import { BASE } from '../data/galaxy/helpers.js?v=20261201.1143';
-import { renderScreen } from './screens.js?v=20261201.1143';
-import { renderKakao } from './kakao-screens.js?v=20261201.1143';
-import { appInfo, appIconStandalone } from './apps.js?v=20261201.1143';
-import { speechText, stepWords, pickVoice, koreanVoices, voiceLabel, SPEECH } from './speech.js?v=20261201.1143';
-import { VERSION } from './version.js?v=20261201.1143';
-import { SERIES, MODELS, ONEUI, BASE_ONEUI, modelOf, seriesOf, deviceLabel, supportFor, SUPPORT_LABEL } from '../data/devices.js?v=20261201.1143';
-import { heroInner } from '../i18n/home-hero.js?v=20261201.1143';
-import { metaOf } from '../data/galaxy/meta.js?v=20261201.1143';
+import { BASE } from '../data/galaxy/helpers.js?v=20261203.0355';
+import { renderScreen } from './screens.js?v=20261203.0355';
+import { renderKakao } from './kakao-screens.js?v=20261203.0355';
+import { appInfo, appIconStandalone } from './apps.js?v=20261203.0355';
+import { speechText, stepWords, pickVoice, koreanVoices, voiceLabel, SPEECH } from './speech.js?v=20261203.0355';
+import { VERSION } from './version.js?v=20261203.0355';
+import { SERIES, MODELS, ONEUI, BASE_ONEUI, modelOf, seriesOf, deviceLabel, supportFor, SUPPORT_LABEL } from '../data/devices.js?v=20261203.0355';
+import { heroInner } from '../i18n/home-hero.js?v=20261203.0355';
+import { metaOf } from '../data/galaxy/meta.js?v=20261203.0355';
 
 const STORE_KEY = 'dojeon365.galaxy.v1';
 // 목차 구분별 분야 색(디자인 시스템): 기초 파랑, 생활 초록, 응용 보라, 고급 및 문제 해결 남색
@@ -121,7 +121,7 @@ function viewHome() {
     <h2 class="section-h">배우고 싶은 교육을 고르세요</h2>
     <ul class="cat-list cat-grid">
       ${CATEGORIES.map((c, i) => `<li>
-        <a class="cat ${HOME_CAT[c.id] ?? 'cat-1'} ${c.ready ? '' : 'cat--soon'}" href="${c.ready ? c.href : `#/soon/${c.id}`}">
+        <a class="cat ${HOME_CAT[c.id] ?? 'cat-1'} ${c.ready ? '' : 'cat--soon'}" href="${!c.ready ? `#/soon/${c.id}` : c.href.startsWith('#/') ? `/learn/${c.href.slice(2)}/` : c.href}"${c.ready && c.href.startsWith('#/') ? ` data-spa="${c.href}"` : ''}>
           <span class="cat__tile" aria-hidden="true">${CAT_ICON[c.id] ?? ''}<span class="cat__num">${i + 1}</span></span>
           <span class="cat__body"><span class="cat__title">${esc(c.title)}</span><span class="cat__desc">${esc(c.desc)}</span>${!c.ready ? '<span class="badge badge--soon">준비 중</span>' : isPreparing(c) ? `<span class="badge badge--doing">${c.id === 'kakaotalk' && KAKAO.PUBLIC_COUNT ? `수업 ${KAKAO.PUBLIC_COUNT}개 공개 · 나머지 준비 중` : '목차 공개 · 수업 준비 중'}</span>` : ''}</span>
           ${ICON.chev}
@@ -194,7 +194,7 @@ function searchBox(examples, placeholder) {
 }
 
 function viewGalaxy() {
-  document.title = '갤럭시 휴대폰 사용방법 | 편한자판 시니어 교육';
+  document.title = '갤럭시 휴대폰 사용방법 | DigiStep365';
   const done = (ch) => ch.lessons.filter((l) => lessonState(l.id).done).length;
   return `${topbar({ back: '#/', backLabel: '홈으로' })}
   <main class="page" id="main">
@@ -393,7 +393,7 @@ function lessonRow(lesson, chapter, withChapter = false) {
 function viewChapter(num) {
   const ch = CHAPTERS.find((c) => c.num === Number(num));
   if (!ch) return viewNotFound();
-  document.title = `${two(ch.num)}. ${ch.title} | 갤럭시 휴대폰 사용방법`;
+  document.title = `${two(ch.num)}. ${ch.title} | 갤럭시 휴대폰 사용방법 | DigiStep365`;
   const group = GROUPS.find((g) => g.id === ch.group);
   return `${topbar({ back: '#/galaxy', backLabel: '목차로' })}
   <main class="page ${GROUP_CAT[ch.group] ?? ''}" id="main">
@@ -806,6 +806,9 @@ function speakCurrent(btn) {
 }
 
 app.addEventListener('click', (e) => {
+  // 홈 카드: 주소는 검색용 정적 페이지(/learn/…/), 누르면 지금처럼 연습 화면(#/…)으로 연다
+  const spa = e.target.closest('a[data-spa]');
+  if (spa && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) { e.preventDefault(); location.hash = spa.dataset.spa; return; }
   const fontBtn = e.target.closest('.font-ctl__btn');
   if (fontBtn) {
     store.font = fontBtn.dataset.font;

@@ -3,10 +3,11 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { cleanVerification, cleanGa4, cleanGtm, SITE_CONFIG } from '../i18n/site-config.js';
 import { KO_COURSES } from '../scripts/build-ko.mjs';
+import { readSitemap } from './_sitemap.js';
 
 const SITE = 'https://digistep365.com';
 const read = (p) => readFileSync(new URL(`..${p}index.html`, import.meta.url), 'utf8');
-const sitemap = readFileSync(new URL('../sitemap.xml', import.meta.url), 'utf8');
+const sitemap = readSitemap();
 const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].replace(SITE, ''));
 
 test('robots.txt: 구글 로봇 허용, 관리자만 막고, 사이트맵 주소를 알린다', () => {

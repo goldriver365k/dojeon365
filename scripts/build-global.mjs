@@ -2,7 +2,7 @@
 //   /<lang>/, /<lang>/galaxy/, /<lang>/galaxy/<slug>/, /<lang>/privacy/  +  /admin/, sitemap.xml, robots.txt
 // Real URLs per page (not hash routes), hreflang links between languages that have the same lesson.
 // Run: node scripts/build-global.mjs   (output is committed; Netlify keeps deploying the folder as is)
-import { mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync, rmSync, readFileSync, readdirSync } from 'node:fs';
 import { CHAPTERS } from '../data/galaxy/index.js';
 import { metaOf } from '../data/galaxy/meta.js';
 import { BASE } from '../data/galaxy/helpers.js';
@@ -130,7 +130,7 @@ function head({ title, desc, path, index, crumbs, alternates, ld: extra }) {
   const { UI } = L;
   const url = `${SITE_URL}${path}`;
   const crumbLd = crumbs && { '@type': 'BreadcrumbList', itemListElement: crumbs.map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE_URL}${p}` })) };
-  const nodes = [crumbLd, extra].filter(Boolean);
+  const nodes = [crumbLd, ...[].concat(extra ?? [])].filter(Boolean);
   const ld = nodes.length ? { '@context': 'https://schema.org', '@graph': nodes } : null;
   const alts = alternates ?? { [L.code]: path };
   const xdef = alts[DEFAULT] ?? path;
@@ -151,7 +151,12 @@ ${Object.entries(alts).map(([c, p]) => `<link rel="alternate" hreflang="${c}" hr
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${url}">
-<meta property="og:image" content="${SITE_URL}/assets/icon-512.png">
+<meta property="og:image" content="${SITE_URL}/assets/og-image-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="DigiStep365 — The digital world, made easy for everyone">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="${SITE_URL}/assets/og-image-en.png">
 <meta property="og:locale" content="${L.og}">
 <link rel="icon" href="/assets/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -303,7 +308,17 @@ function homePage() {
   const alternates = allLangs('');
   // 언어별 첫 화면: 검수된 아이폰·WhatsApp 수업이 있으면 검색에 노출(그 수업들로 가는 입구)
   const S = GLOBAL_HOME_SEO[L.code];
-  return `${head({ title: S?.title ?? `${UI.homeH1} | ${UI.brand}`, desc: S?.desc ?? UI.homeDesc, path: `/${seg(L.code)}/`, index: homeIndexable(L.code), crumbs: null, alternates })}
+  const homeItems = [
+    { url: `/${seg(L.code)}/galaxy/`, name: HOME_CARDS[L.code]?.galaxy[0] ?? UI.indexH1 },
+    ...(IP ? [{ url: ipPath(L.code), name: IP.text.title }] : []),
+    ...(WA && WA.count ? [{ url: `/${seg(L.code)}/whatsapp/`, name: WA.text[0] }] : []),
+    ...(YT && YT.count ? [{ url: ytPath(L.code), name: YT.ui.title }] : []),
+  ];
+  const ld = [
+    { '@type': 'WebSite', '@id': `${SITE_URL}/${seg(L.code)}/#website`, name: 'DigiStep365', url: `${SITE_URL}/${seg(L.code)}/`, inLanguage: L.code, description: S?.desc ?? UI.homeDesc, publisher: { '@id': `${SITE_URL}/#org` } },
+    { '@type': 'ItemList', name: S?.title?.split(' | ')[0] ?? UI.homeH1, itemListElement: homeItems.map((x, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE_URL}${x.url}`, name: x.name })) },
+  ];
+  return `${head({ title: S?.title ?? `${UI.homeH1} | ${UI.brand}`, desc: S?.desc ?? UI.homeDesc, path: `/${seg(L.code)}/`, index: homeIndexable(L.code), crumbs: null, alternates, ld })}
 <body>
 ${header()}
 <main class="page" id="main">
@@ -337,7 +352,8 @@ function ipIndexPage() {
   const alternates = IP.count ? ipAlts() : {};
   const crumbs = [[UI.home, `/${seg(L.code)}/`], [IP.text.title, base]];
   const desc = `${IP.text.title}: ${IP.text.sub}. ${IP.chapters.map((ch) => ch.title).join(', ')}.`.slice(0, 158);
-  return `${head({ title: `${IP.text.title} — ${IP.text.sub} | ${UI.brand}`, desc, path: base, index: IP.count > 0, crumbs, alternates })}
+  const ld = { '@type': 'Course', name: IP.text.title, description: desc, url: `${SITE_URL}${base}`, inLanguage: L.code, isAccessibleForFree: true, numberOfLessons: IP.count, provider: { '@type': 'Organization', name: 'DigiStep365', url: `${SITE_URL}/` }, offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD', category: 'Free' }, hasCourseInstance: { '@type': 'CourseInstance', courseMode: 'online', courseWorkload: 'PT10M' } };
+  return `${head({ title: `${IP.text.title} — ${IP.text.sub} | ${UI.brand}`, desc, path: base, index: IP.count > 0, crumbs, alternates, ld })}
 <body>
 ${header()}
 <main class="page" id="main">
@@ -757,19 +773,56 @@ export function build() {
   const lm = (path) => (lastmod[path] ? `<lastmod>${lastmod[path]}</lastmod>` : '');
   // every built lesson is a complete translation: all language versions are listed (the review log is kept for the admin page only)
   const reviewedAlt = (id) => Object.entries(lessonAlternates(id));
-  writeFileSync(new URL('../sitemap.xml', import.meta.url), `<?xml version="1.0" encoding="UTF-8"?>
-<!-- Korean site + every published global page (complete translations), with hreflang alternates. Admin pages stay out. -->
+  const altXml = (alts) => (alts.length > 1 ? alts.map(([c, p]) => `<xhtml:link rel="alternate" hreflang="${c}" href="${SITE_URL}${p}"/>`).join('') : '');
+  const entries = [
+    { path: '/', xml: `  <url><loc>${SITE_URL}/</loc>${lm('/')}</url>` },
+    ...koPages.map(({ path, alts: kAlts }) => {
+      const id = path.match(/^\/learn\/galaxy\/([^/]+)\/$/)?.[1];
+      const alts = id ? reviewedAlt(id) : /^\/learn\/(youtube|iphone)\//.test(path) ? Object.entries(kAlts ?? {}) : [];
+      return { path, xml: `  <url><loc>${SITE_URL}${path}</loc>${lm(path)}${altXml(alts)}</url>` };
+    }),
+    ...sitemap.map(({ path, id }) => ({ path, xml: `  <url><loc>${SITE_URL}${path}</loc>${lm(path)}${altXml(reviewedAlt(id))}</url>` })),
+    ...waSitemap.map(({ path, alts }) => ({ path, xml: `  <url><loc>${SITE_URL}${path}</loc>${lm(path)}${altXml(Object.entries(alts))}</url>` })),
+  ];
+  // one sitemap per language (Korean site = "ko") + a sitemap index at /sitemap.xml (the address in robots.txt and Search Console)
+  const partOf = (path) => { const first = path.split('/')[1]; return Object.keys(LOCALES).some((c) => seg(c) === first) ? first : 'ko'; };
+  const parts = new Map();
+  for (const e of entries) { const k = partOf(e.path); if (!parts.has(k)) parts.set(k, []); parts.get(k).push(e); }
+  for (const f of readdirSync(new URL('../', import.meta.url))) if (/^sitemap-[a-z-]+\.xml$/.test(f)) rmSync(new URL(`../${f}`, import.meta.url));
+  const newest = (list) => list.map((e) => lastmod[e.path]).filter(Boolean).sort().at(-1);
+  for (const [k, list] of parts) writeFileSync(new URL(`../sitemap-${k}.xml`, import.meta.url), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-  <url><loc>${SITE_URL}/</loc>${lm('/')}</url>
-${koPages.map(({ path, alts: kAlts }) => {
-    const id = path.match(/^\/learn\/galaxy\/([^/]+)\/$/)?.[1];
-    const alts = id ? reviewedAlt(id) : /^\/learn\/(youtube|iphone)\//.test(path) ? Object.entries(kAlts ?? {}) : [];
-    return `  <url><loc>${SITE_URL}${path}</loc>${lm(path)}${alts.length > 1 ? alts.map(([c, p]) => `<xhtml:link rel="alternate" hreflang="${c}" href="${SITE_URL}${p}"/>`).join('') : ''}</url>`;
-  }).join('\n')}
-${sitemap.map(({ path, id }) => `  <url><loc>${SITE_URL}${path}</loc>${lm(path)}${reviewedAlt(id).map(([c, p]) => `<xhtml:link rel="alternate" hreflang="${c}" href="${SITE_URL}${p}"/>`).join('')}</url>`).join('\n')}
-${waSitemap.map(({ path, alts }) => `  <url><loc>${SITE_URL}${path}</loc>${lm(path)}${Object.keys(alts).length > 1 ? Object.entries(alts).map(([c, p]) => `<xhtml:link rel="alternate" hreflang="${c}" href="${SITE_URL}${p}"/>`).join('') : ''}</url>`).join('\n')}
+${list.map((e) => e.xml).join('\n')}
 </urlset>
 `);
+  writeFileSync(new URL('../sitemap.xml', import.meta.url), `<?xml version="1.0" encoding="UTF-8"?>
+<!-- Sitemap index: Korean site + each language site (published pages with hreflang alternates). Admin pages stay out. -->
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${[...parts.keys()].map((k) => `  <sitemap><loc>${SITE_URL}/sitemap-${k}.xml</loc>${newest(parts.get(k)) ? `<lastmod>${newest(parts.get(k))}</lastmod>` : ''}</sitemap>`).join('\n')}
+</sitemapindex>
+`);
+  // /llms.txt: short site guide for AI search tools (built from the same data, so the numbers stay right)
+  {
+    const ko = [['갤럭시 사용법', '/learn/galaxy/'], ['아이폰 사용법', '/learn/iphone/'], ['카카오톡 사용법', '/learn/kakaotalk/'], ['유튜브 사용법', '/learn/youtube/'], ['전화 사기 예방 교실', '/learn/scam/'], ['생활 디지털 연습장(키오스크·교통·병원·은행 앱)', '/learn/digital/'], ['시니어 AI 교실(ChatGPT·Gemini)', '/learn/ai/'], ['시니어 창작교실', '/learn/creative/'], ['시니어 재취업·창업교실', '/learn/career/']];
+    const langs = Object.keys(LOCALES).map((c) => `- ${LANGUAGES.find((x) => x.code === c)?.name ?? c} (${c}): ${SITE_URL}/${seg(c)}/ — Galaxy ${SITE_URL}/${seg(c)}/galaxy/ · iPhone ${SITE_URL}/${seg(c)}/iphone/ · WhatsApp ${SITE_URL}/${seg(c)}/whatsapp/ · YouTube ${SITE_URL}/${seg(c)}/youtube/`);
+    writeFileSync(new URL('../llms.txt', import.meta.url), `# DigiStep365
+
+> Free, sign-up-free digital lessons for seniors and smartphone beginners: how to use Samsung Galaxy, iPhone, KakaoTalk (Korea) / WhatsApp (other countries) and YouTube, step by step with pictures and voice. Korean site at ${SITE_URL}/ and ${Object.keys(LOCALES).length} more language sites. ${entries.length.toLocaleString('en-US')} pages in the sitemap.
+
+Each lesson shows one action per step with a drawn example screen and a red circle on the button to press. Pictures are drawings for learning, not screenshots of the real apps; menu names may differ slightly by phone, country and app version. DigiStep365 is independent and not affiliated with Samsung, Apple, Kakao, Meta or Google.
+
+## 한국어 (Korean site)
+- 전체 수업: ${SITE_URL}/learn/
+${ko.map(([t, p]) => `- ${t}: ${SITE_URL}${p}`).join('\n')}
+
+## Other languages
+${langs.join('\n')}
+
+## More
+- Sitemap: ${SITE_URL}/sitemap.xml
+- Privacy: ${SITE_URL}/privacy/ · Terms: ${SITE_URL}/terms/
+`);
+  }
   out('/admin/', adminPage([...rowsById.values()]));
   out('/admin/edit/', editPage());
   mkdirSync(new URL('../admin/data/', import.meta.url), { recursive: true });

@@ -8,11 +8,32 @@
 [build.environment]
   NODE_VERSION = "20"
 
+# http://www → https://digistep365.com in one hop (instead of http://www → https://www → apex)
+[[redirects]]
+  from = "http://www.digistep365.com/*"
+  to = "https://digistep365.com/:splat"
+  status = 301
+  force = true
+
 [[headers]]
   for = "/*"
   [headers.values]
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "SAMEORIGIN"
+    Content-Security-Policy = "frame-ancestors 'self'"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+
+# Web fonts never change at the same address: cache them for a year
+[[headers]]
+  for = "/assets/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/llms.txt"
+  [headers.values]
+    Content-Type = "text/plain; charset=utf-8"
 
 [[headers]]
   for = "/site.webmanifest"

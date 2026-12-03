@@ -71,7 +71,7 @@ async function main() {
   /* 생활 디지털 연습장 목차 */
   const DIGITAL = await import(path.join(ROOT, 'data', 'digital', 'index.js'));
   await go('#/');
-  await page.locator('a.cat[href="#/digital"]').click();
+  await page.locator('a.cat[data-spa="#/digital"]').click();
   await page.waitForSelector('.toc__row');
   check(`생활 디지털 연습장 목차 ${DIGITAL.CHAPTERS.length}개 표시`, (await page.locator('.toc__row').count()) === DIGITAL.CHAPTERS.length, await page.locator('.toc__row').count());
   await shot('13-digital-360');
@@ -101,7 +101,7 @@ async function main() {
   // 시니어 AI 교실: 목차 → 모든 수업 첫 카드 → 완료
   const AIC = await import(path.join(ROOT, 'data', 'ai', 'index.js'));
   await go('#/');
-  await page.locator('a.cat[href="#/ai"]').click();
+  await page.locator('a.cat[data-spa="#/ai"]').click();
   await page.waitForSelector('.toc__row');
   check(`시니어 AI 교실 목차 ${AIC.CHAPTERS.length}개 표시`, (await page.locator('.toc__row').count()) === AIC.CHAPTERS.length);
   await shot('17-ai-360');
@@ -124,7 +124,7 @@ async function main() {
   // 전화 사기 예방 교실: 목차 → 모든 수업 첫 카드 → 완료
   const SCC = await import(path.join(ROOT, 'data', 'scam', 'index.js'));
   await go('#/');
-  await page.locator('a.cat[href="#/scam"]').click();
+  await page.locator('a.cat[data-spa="#/scam"]').click();
   await page.waitForSelector('.toc__row');
   check(`전화 사기 예방 교실 목차 ${SCC.CHAPTERS.length}개 표시`, (await page.locator('.toc__row').count()) === SCC.CHAPTERS.length);
   await shot('18-scam-360');
@@ -147,7 +147,7 @@ async function main() {
   // 시니어 창작교실: 목차 → 모든 수업 첫 카드 → 완료
   const CRC = await import(path.join(ROOT, 'data', 'creative', 'index.js'));
   await go('#/');
-  await page.locator('a.cat[href="#/creative"]').click();
+  await page.locator('a.cat[data-spa="#/creative"]').click();
   await page.waitForSelector('.toc__row');
   check(`시니어 창작교실 목차 ${CRC.CHAPTERS.length}개 표시`, (await page.locator('.toc__row').count()) === CRC.CHAPTERS.length);
   await shot('19-creative-360');
@@ -170,7 +170,7 @@ async function main() {
   // 시니어 재취업·창업교실: 목차 → 모든 수업 첫 카드 → 완료
   const CAC = await import(path.join(ROOT, 'data', 'career', 'index.js'));
   await go('#/');
-  await page.locator('a.cat[href="#/career"]').click();
+  await page.locator('a.cat[data-spa="#/career"]').click();
   await page.waitForSelector('.toc__row');
   check(`시니어 재취업·창업교실 목차 ${CAC.CHAPTERS.length}개 표시`, (await page.locator('.toc__row').count()) === CAC.CHAPTERS.length);
   await shot('20-career-360');

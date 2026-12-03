@@ -8,6 +8,7 @@ import { MORE_STEPS, MORE_SCREENS } from '../data/iphone/more.mjs';
 import { IPHONE_MODELS, IOS_VERSIONS, SERIES, iosFor, modelById } from '../data/iphone/models.js';
 import { loadCatalog, publishProblems, isPublic, iphoneCourse, progress, REQUIRES, IP_LANGS, ipTr } from '../scripts/build-iphone.mjs';
 import { hasCourse } from '../i18n/regions.js';
+import { readSitemap } from './_sitemap.js';
 
 const TWO_KO = /(열고|누르고|적고|고르고|켜고|끄고|밀고|들어가|선택하고)\s|\s후\s|→/;
 const TWO_EN = /,\s*then\s|\bthen tap\b|\band then\b|\band tap\b/i;
@@ -130,7 +131,7 @@ test('과정 첫 화면: 한국어·영어에 내 아이폰 선택(모를 때·�
     assert.equal((h.match(/class="cat" id="c\d\d"/g) ?? []).length, 22);
     if (!c.count) assert.match(h, /<meta name="robots" content="noindex, follow">/); else assert.doesNotMatch(h, /noindex/);
   }
-  const sm = readFileSync('sitemap.xml', 'utf8');
+  const sm = readSitemap();
   assert.match(sm, /\/learn\/iphone\/text-size\//); assert.match(sm, /\/en\/iphone\/text-size\//);
   const nope = all.find((x) => !x.ess && !MORE_STEPS[x.slug]);
   if (nope) { assert.ok(!sm.includes(`/iphone/${nope.slug}/`), '그림 없는 수업은 사이트맵에 없음'); assert.ok(!existsSync(`learn/iphone/${nope.slug}`), '그림 없는 수업은 페이지 없음'); }
