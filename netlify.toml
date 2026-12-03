@@ -8,13 +8,6 @@
 [build.environment]
   NODE_VERSION = "20"
 
-# http://www → https://digistep365.com in one hop (instead of http://www → https://www → apex)
-[[redirects]]
-  from = "http://www.digistep365.com/*"
-  to = "https://digistep365.com/:splat"
-  status = 301
-  force = true
-
 [[headers]]
   for = "/*"
   [headers.values]
