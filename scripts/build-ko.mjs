@@ -113,7 +113,23 @@ function josa(word) {
   return code % 28 ? '을' : '를';
 }
 
-function head({ title, desc, path, crumbs, alternates, ld: extra, index = true }) {
+/**
+ * 네이버 서치어드바이저 권장: 검색 설명은 80자 이내.
+ * 설명은 문장 묶음이라 80자에 들어갈 때까지 뒤 문장부터 뺀다. 첫 문장만으로도 길면 쉼표·가운뎃점 앞에서 끊는다.
+ */
+export function fit80(desc, max = 80) {
+  const t = String(desc ?? '').replace(/\s+/g, ' ').trim();
+  if ([...t].length <= max) return t;
+  const parts = t.split(/(?<=[.!?。])\s+/);
+  let out = '';
+  for (const p of parts) { const next = out ? `${out} ${p}` : p; if ([...next].length > max) break; out = next; }
+  if (out) return out;
+  const cut = [...t].slice(0, max - 1).join('');
+  const i = Math.max(cut.lastIndexOf(', '), cut.lastIndexOf('·'), cut.lastIndexOf(' — '), cut.lastIndexOf(': '));
+  return `${(i > 30 ? cut.slice(0, i) : cut).trim()}…`;
+}
+function head({ title, desc: rawDesc, path, crumbs, alternates, ld: extra, index = true }) {
+  const desc = fit80(rawDesc);
   const url = `${SITE_URL}${path}`;
   const crumbLd = crumbs && { '@type': 'BreadcrumbList', itemListElement: crumbs.map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE_URL}${p}` })) };
   const nodes = [crumbLd, ...[extra ?? []].flat()].filter(Boolean);
@@ -317,7 +333,7 @@ function privacyPage() {
     : GA ? '<p>‘좋아요’를 누른 분에 한해 구글 애널리틱스로 방문 수와 많이 본 수업을 셉니다. ‘괜찮아요’를 누르면 아무것도 불러오지 않습니다.</p>' : '<p>현재 방문 통계 도구를 쓰지 않습니다.</p>';
   return policyPage({
     path: '/privacy/', title: '개인정보처리방침', h1: '개인정보처리방침', en: '/en/privacy/',
-    desc: 'DigiStep365 개인정보처리방침: 회원 가입 없이 이용하며, 수업 진도는 내 브라우저에만 저장됩니다. 방문 통계·문의 메일 처리, 위탁, 이용자 권리와 연락처를 안내합니다.',
+    desc: '개인정보처리방침: 회원 가입 없이 이용하며, 수업 진도는 내 브라우저에만 저장돼요. 방문 통계와 문의 처리 안내.',
     sections: [
       ['1. 기본 원칙', '<p>DigiStep365(이하 ‘사이트’)는 회원 가입 없이 이용하는 무료 교육 사이트입니다. 이름, 전화번호, 주민등록번호 같은 개인정보를 입력받지 않으며, 「개인정보 보호법」 등 관련 법령을 지킵니다.</p>'],
       ['2. 처리하는 정보와 목적', `<p><b>① 내 기기(브라우저)에만 저장되는 정보</b> — 글씨 크기, 수업 진도, 고른 휴대폰 기종·버전, 방문 통계 동의 여부. 사이트를 편하게 쓰기 위한 것으로, 이 정보는 운영자에게 전송되지 않습니다.</p>
@@ -363,7 +379,7 @@ function ipKoLanding(ip, enOpen) {
   const path = '/learn/iphone/';
   const crumbs = [['처음 화면', '/'], ['모든 수업', '/learn/'], [ip.text.title, path]];
   const alternates = IP_ALTS ? IP_ALTS('') : ip.count && enOpen('') ? { en: '/en/iphone/' } : {};
-  const desc = `초보자를 위한 아이폰 사용설명서: 아이폰 전원 켜기, 전화·문자, 화면 캡처, 사진 보내기, 글씨 크게 하기, 와이파이, Siri까지 아이폰 사용법 ${ip.total}가지를 그림으로 한 단계씩 배워요.`.slice(0, 158);
+  const desc = `초보자를 위한 아이폰 사용설명서: 전원 켜기, 전화·문자, 사진 보내기, 글씨 크게, Siri까지 아이폰 사용법 ${ip.total}가지.`;
   const ld = { '@type': 'Course', name: '아이폰 사용법', description: desc, url: `${SITE_URL}${path}`, inLanguage: 'ko', isAccessibleForFree: true, educationalLevel: '초급', audience: { '@type': 'Audience', audienceType: '스마트폰 초보·어르신' }, numberOfLessons: ip.count, provider: { '@type': 'Organization', name: 'DigiStep365', url: `${SITE_URL}/` }, offers: { '@type': 'Offer', price: 0, priceCurrency: 'KRW', category: 'Free' }, hasCourseInstance: { '@type': 'CourseInstance', courseMode: 'online', courseWorkload: 'PT10M' } };
   return `${head({ title: '아이폰 사용법 – 초보자를 위한 아이폰 사용설명서 | DigiStep365', desc, path, crumbs, alternates, index: ip.count > 0, ld })}
 <body>

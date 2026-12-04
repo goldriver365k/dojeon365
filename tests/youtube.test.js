@@ -80,7 +80,7 @@ test('한국어 첫 화면 메뉴: 4번째에 “유튜브 사용법” 하나�
 
 test('검색 설정: 한국어 제목·설명은 지시서 그대로, 수업마다 고유한 제목과 주소', () => {
   assert.equal(YT_KO.seoTitle, '유튜브 사용법 | 초보자를 위한 무료 유튜브 사용설명서 | DigiStep365');
-  assert.equal(YT_KO.seoDesc, '유튜브 설치, 동영상 검색, 음악 듣기, 채널 구독, 자막 설정, 쇼츠 보기부터 유튜브 채널 만들기까지 그림과 음성 설명으로 쉽게 배우는 무료 유튜브 사용법입니다.');
+  assert.ok([...YT_KO.seoDesc].length <= 80 && YT_KO.seoDesc.includes('무료 유튜브 사용법'), YT_KO.seoDesc); // 네이버 권장 80자 이내(2026-12-04 요청)
   if (!existsSync(new URL('../learn/youtube/index.html', import.meta.url))) return; // 빌드 전
   const land = read('learn/youtube/index.html');
   assert.match(land, /<title>유튜브 사용법 \| 초보자를 위한 무료 유튜브 사용설명서 \| DigiStep365<\/title>/);
