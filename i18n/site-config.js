@@ -20,6 +20,8 @@ const RAW = {
   searchConsole: '',
   // Naver Search Advisor (서치어드바이저) HTML-tag verification code. Pasting the whole <meta> tag also works.
   naverVerification: '8b2d92ad32e6f8c8243d9b37802356810afd4e33',
+  // A second Naver verification code (another Search Advisor account, 2026-12-04). Both tags are published.
+  naverVerification2: '6b950599c0d59b5a56812c7ab93c2b44078dcc4b',
   // Bing Webmaster Tools HTML-tag (msvalidate.01) code. Bing can also import the site from Google Search Console.
   bingVerification: '',
 };
@@ -44,10 +46,13 @@ export function cleanGtm(v) {
   return m ? m[0] : '';
 }
 
+/** every Naver verification code to publish */
+export const naverCodes = (c) => [...new Set([c.naverVerification, c.naverVerification2].filter(Boolean))];
 export const SITE_CONFIG = {
   gtmId: cleanGtm(env.GTM_ID || RAW.gtmId),
   ga4Id: cleanGa4(env.GA4_ID || RAW.ga4Id),
   searchConsole: cleanVerification(env.GOOGLE_SITE_VERIFICATION || RAW.searchConsole),
   naverVerification: cleanVerification(env.NAVER_SITE_VERIFICATION || RAW.naverVerification),
+  naverVerification2: cleanVerification(env.NAVER_SITE_VERIFICATION_2 || RAW.naverVerification2),
   bingVerification: cleanVerification(env.BING_SITE_VERIFICATION || RAW.bingVerification),
 };

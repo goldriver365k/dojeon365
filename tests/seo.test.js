@@ -73,6 +73,7 @@ test('첫 화면은 자바스크립트 없이도 과정 링크가 읽히고, 방
   } else assert.doesNotMatch(html, /<script[^>]+googletagmanager/);
   assert.equal(/google-site-verification/.test(html), Boolean(SITE_CONFIG.searchConsole));
   assert.equal(html.includes(`<meta name="naver-site-verification" content="${SITE_CONFIG.naverVerification}">`), Boolean(SITE_CONFIG.naverVerification));
+  assert.ok(html.includes('<meta name="naver-site-verification" content="6b950599c0d59b5a56812c7ab93c2b44078dcc4b">'), '두 번째 네이버 인증 코드');
   assert.ok(html.indexOf('naver-site-verification') < html.indexOf('</head>'));
 });
 

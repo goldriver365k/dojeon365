@@ -22,7 +22,7 @@ import { metaOf } from '../data/galaxy/meta.js';
 import { kakaoCourse, DISCLAIMER as KAKAO_DISCLAIMER } from './build-kakaotalk.mjs';
 import { iphoneCourse, landingMain, lessonMain, lessonDesc as ipLessonDesc, IP_TEXT } from './build-iphone.mjs';
 import { ytCourse, ytLandingMain, ytLessonMain, ytLessonDesc, ytLessonTitle, YT_KO } from './build-youtube.mjs';
-import { SITE_CONFIG } from '../i18n/site-config.js';
+import { SITE_CONFIG, naverCodes } from '../i18n/site-config.js';
 
 const GA = SITE_CONFIG.ga4Id;
 const GTM = SITE_CONFIG.gtmId;
@@ -37,7 +37,7 @@ export const koCsp = (base) => base
 /** 검색 등록·분석용 머리 태그(값이 없으면 빈 문자열) */
 /** GTM은 머리에 바로 넣는다(동의 모드: 동의 전엔 쿠키 없이) — 구글 태그 확인 도구가 찾을 수 있게 */
 const gtmHead = () => (GTM ? `<script src="/assets/gtm-head.js?v=${VERSION_REF.v}"></script>\n<script async src="https://www.googletagmanager.com/gtm.js?id=${esc(GTM)}"></script>\n` : '');
-export const koSeoMeta = () => `${gtmHead()}${GSC ? `<meta name="google-site-verification" content="${esc(GSC)}">\n` : ''}${NAVER ? `<meta name="naver-site-verification" content="${esc(NAVER)}">\n` : ''}${SITE_CONFIG.bingVerification ? `<meta name="msvalidate.01" content="${esc(SITE_CONFIG.bingVerification)}">\n` : ''}${GTM ? `<meta name="gtm-id" content="${esc(GTM)}">\n` : GA ? `<meta name="ga4-id" content="${esc(GA)}">\n` : ''}`;
+export const koSeoMeta = () => `${gtmHead()}${GSC ? `<meta name="google-site-verification" content="${esc(GSC)}">\n` : ''}${naverCodes(SITE_CONFIG).map((v) => `<meta name="naver-site-verification" content="${esc(v)}">\n`).join('')}${SITE_CONFIG.bingVerification ? `<meta name="msvalidate.01" content="${esc(SITE_CONFIG.bingVerification)}">\n` : ''}${GTM ? `<meta name="gtm-id" content="${esc(GTM)}">\n` : GA ? `<meta name="ga4-id" content="${esc(GA)}">\n` : ''}`;
 /** 방문 통계 동의 상자(분석 ID가 있을 때만) */
 export const koConsent = () => (AN ? `<div class="consent" data-consent hidden role="region" aria-label="방문 통계 동의"><p>수업을 더 좋게 만들려고 방문 통계 쿠키(구글 애널리틱스)를 써도 될까요? 거절해도 쿠키 없이 대략적인 방문 수만 세요. 회원 정보나 개인 정보는 모으지 않아요. <a href="/privacy/">개인정보처리방침 보기</a></p><div><button type="button" class="btn btn--primary" data-consent-yes>좋아요</button><button type="button" class="btn" data-consent-no>괜찮아요</button></div></div>
 <script src="/assets/analytics.js?v=${VERSION_REF.v}" defer></script>` : '');
