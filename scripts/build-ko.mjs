@@ -23,6 +23,7 @@ import { kakaoCourse, DISCLAIMER as KAKAO_DISCLAIMER } from './build-kakaotalk.m
 import { iphoneCourse, landingMain, lessonMain, lessonDesc as ipLessonDesc, IP_TEXT } from './build-iphone.mjs';
 import { ytCourse, ytLandingMain, ytLessonMain, ytLessonDesc, ytLessonTitle, YT_KO } from './build-youtube.mjs';
 import { SITE_CONFIG, naverCodes } from '../i18n/site-config.js';
+import { trackingCsp } from './tracking-csp.mjs';
 
 const GA = SITE_CONFIG.ga4Id;
 const GTM = SITE_CONFIG.gtmId;
@@ -30,10 +31,8 @@ const AN = Boolean(GA || GTM); // 방문 통계(GA4 또는 GTM) 켜짐
 const GSC = SITE_CONFIG.searchConsole;
 const NAVER = SITE_CONFIG.naverVerification;
 /** 국내 페이지 보안 정책: 분석 ID가 있을 때만 구글 주소를 연다 */
-export const koCsp = (base) => base
-  .replace("img-src 'self' data:", `img-src 'self' data:${AN ? ' https://www.google-analytics.com https://www.googletagmanager.com' : ''}`)
-  .replace("script-src 'self'", `script-src 'self'${AN ? ' https://www.googletagmanager.com' : ''}`)
-  .replace(/connect-src '[a-z]+'/, (m) => (AN ? "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com" : m));
+const koCsp = (base) => trackingCsp(base, SITE_CONFIG);
+const HOME_CSP = `default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src ${AN ? "'self'" : "'none'"}; object-src 'none'; base-uri 'self'`;
 /** 검색 등록·분석용 머리 태그(값이 없으면 빈 문자열) */
 /** GTM은 머리에 바로 넣는다(동의 모드: 동의 전엔 쿠키 없이) — 구글 태그 확인 도구가 찾을 수 있게 */
 const gtmHead = () => (GTM ? `<script src="/assets/gtm-head.js?v=${VERSION_REF.v}"></script>\n<script async src="https://www.googletagmanager.com/gtm.js?id=${esc(GTM)}"></script>\n` : '');
@@ -484,7 +483,7 @@ export function updateKoIndex() {
     .replace(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${esc(HOME_SEO.ogTitle)}">`)
     .replace(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${esc(HOME_SEO.ogDesc)}">`);
   html = html.replace(/<!-- seo:start[\s\S]*?<!-- seo:end -->|(?=<meta name="theme-color")/, `${seo}\n`).replace(/\n\n<meta name="theme-color"/, '\n<meta name="theme-color"');
-  html = html.replace(/(<meta http-equiv="Content-Security-Policy" content=")([^"]+)(")/, (m, a, c, b) => a + koCsp(c.replace(/ https:\/\/[^ ;]+/g, '').replace("connect-src 'self'", "connect-src 'none'")) + b);
+  html = html.replace(/(<meta http-equiv="Content-Security-Policy" content=")[^"]+(")/, (_, start, end) => start + koCsp(HOME_CSP) + end);
   const ssr = `<div id="app"><!-- ssr:start -->
 <div class="ssr"><h1>${esc(HOME_SEO.h1)}</h1>
 <p>${esc(HOME_SEO.about)}</p>

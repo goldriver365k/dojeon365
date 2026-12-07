@@ -11,6 +11,7 @@ import { SITE_CONFIG, naverCodes } from '../i18n/site-config.js';
 import { renderScreen, setTranslator } from '../assets/screens.js';
 import { existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { pathToFileURL } from 'node:url';
 import { siteFooter, FOOTER, CONTACT_EMAIL, TERMS_DATE } from '../i18n/footer.js';
 import { buildKakaotalk } from './build-kakaotalk.mjs';
 import { buildWhatsapp, waCourse, loadCatalog as loadWaCatalog } from './build-whatsapp.mjs';
@@ -22,6 +23,7 @@ import { deviceSection } from '../i18n/device-strings.js';
 import { applyEdits } from '../i18n/edits.js';
 import { UI_EXTRA, SEO } from '../i18n/ui-extra.js';
 import { buildKo, koLessonPath } from './build-ko.mjs';
+import { trackingCsp } from './tracking-csp.mjs';
 import { HOME_SEO as GLOBAL_HOME_SEO } from '../i18n/global-seo.js';
 import { heroInner, heroNum, homeCards, HOME_CARDS } from '../i18n/home-hero.js';
 
@@ -140,7 +142,7 @@ function head({ title, desc, path, index, crumbs, alternates, ld: extra }) {
 <meta charset="utf-8">
 <meta name="speech-lang" content="${L.speech ?? L.code}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:${AN ? ' https://www.google-analytics.com https://www.googletagmanager.com' : ''}; style-src 'self'; script-src 'self'${AN ? ' https://www.googletagmanager.com' : ''}; connect-src 'self'${AN ? ' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com' : ''}; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="${trackingCsp("default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'", SITE_CONFIG)}">
 ${GTM ? `<meta name="gtm-id" content="${esc(GTM)}">\n` : GA ? `<meta name="ga4-id" content="${esc(GA)}">\n` : ''}${SITE_CONFIG.searchConsole ? `<meta name="google-site-verification" content="${esc(SITE_CONFIG.searchConsole)}">\n` : ''}${naverCodes(SITE_CONFIG).map((v) => `<meta name="naver-site-verification" content="${esc(v)}">\n`).join('')}${SITE_CONFIG.bingVerification ? `<meta name="msvalidate.01" content="${esc(SITE_CONFIG.bingVerification)}">\n` : ''}<title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 ${index ? '' : '<meta name="robots" content="noindex, follow">\n'}<link rel="canonical" href="${url}">
@@ -831,4 +833,4 @@ ${langs.join('\n')}
   return { ...result, indexed: sitemap.length, total: rowsById.size, koPages: koPages.length, kakaotalk, whatsapp, iphone, youtube: { langs: ['ko', ...Object.keys(YT_ALL)], lessons: YT_KO?.count, steps: YT_KO?.steps } };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) console.log(build());
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) console.log(build());
