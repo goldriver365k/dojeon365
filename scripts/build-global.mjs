@@ -17,6 +17,7 @@ import { buildKakaotalk } from './build-kakaotalk.mjs';
 import { buildWhatsapp, waCourse, loadCatalog as loadWaCatalog } from './build-whatsapp.mjs';
 import { renderWhatsApp, setWaTranslator } from '../assets/whatsapp-screens.js';
 import { iphoneCourse, landingMain, lessonMain, lessonDesc, buildIphone, IP_TEXT } from './build-iphone.mjs';
+import { MESSENGERS, msgCourse, msgLandingMain, msgLessonMain, msgDisclaimer, msgSeoDesc, msgLessonDesc, msgLessonTitle, primaryOf, REGION_MESSENGER } from './build-messenger.mjs';
 import { ytCourse, ytLandingMain, ytLessonMain, ytLessonDesc, ytLessonTitle, ytSeoDesc } from './build-youtube.mjs';
 import { hasCourse } from '../i18n/regions.js';
 import { deviceSection } from '../i18n/device-strings.js';
@@ -313,9 +314,12 @@ function homePage() {
   const homeItems = [
     { url: `/${seg(L.code)}/galaxy/`, name: HOME_CARDS[L.code]?.galaxy[0] ?? UI.indexH1 },
     ...(IP ? [{ url: ipPath(L.code), name: IP.text.title }] : []),
-    ...(WA && WA.count ? [{ url: `/${seg(L.code)}/whatsapp/`, name: WA.text[0] }] : []),
+    ...msgChoices(L.code).map((x) => ({ url: x.href, name: x.title })),
     ...(YT && YT.count ? [{ url: ytPath(L.code), name: YT.ui.title }] : []),
   ];
+  // the messenger card shows the country's messenger; the others are one tap away (and assets/global.js may switch by browser region)
+  const choices = msgChoices(L.code); const mc = choices[0];
+  const msgCard = mc ? [{ key: mc.key === 'whatsapp' ? 'wa' : 'msg', fam: mc.key === 'whatsapp' ? 'life' : `life gc--${mc.key}`, href: mc.href, title: mc.title, desc: mc.desc, attrs: choices.length > 1 ? ` data-msg-card="${mc.key}" data-msg-opts="${esc(JSON.stringify(Object.fromEntries(choices.map((x) => [x.key, { href: x.href, title: x.title, desc: x.desc }]))))}" data-msg-region="${esc(JSON.stringify(REGION_MESSENGER))}"` : '' }] : [];
   const ld = [
     { '@type': 'WebSite', '@id': `${SITE_URL}/${seg(L.code)}/#website`, name: 'DigiStep365', url: `${SITE_URL}/${seg(L.code)}/`, inLanguage: L.code, description: S?.desc ?? UI.homeDesc, publisher: { '@id': `${SITE_URL}/#org` } },
     { '@type': 'ItemList', name: S?.title?.split(' | ')[0] ?? UI.homeH1, itemListElement: homeItems.map((x, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE_URL}${x.url}`, name: x.name })) },
@@ -333,9 +337,10 @@ ${heroInner(L.code)}
 ${homeCards(L.code, [
   { key: 'galaxy', fam: 'basic', href: `/${seg(L.code)}/galaxy/`, title: HOME_CARDS[L.code]?.galaxy[0] ?? UI.indexH1, desc: HOME_CARDS[L.code]?.galaxy[1] ?? '' },
   ...(IP ? [{ key: 'iphone', fam: 'basic', href: ipPath(L.code), title: IP.text.title, desc: HOME_CARDS[L.code]?.iphone ?? IP.text.sub }] : []),
-  ...(WA && WA.count ? [{ key: 'wa', fam: 'life', href: `/${seg(L.code)}/whatsapp/`, title: WA.text[0], desc: HOME_CARDS[L.code]?.wa ?? WA.text[1] }] : []),
+  ...msgCard,
   ...(YT && YT.count ? [{ key: 'yt', fam: 'life', href: ytPath(L.code), title: YT.ui.title, desc: YT.ui.card }] : []),
 ])}
+${mc ? msgOthers(L.code, mc.key) : ''}
 </main>
 ${footer(false, alternates)}
 </body>
@@ -425,6 +430,62 @@ ${header()}
 <main class="page" id="main">
 ${ytLessonMain(YT, item, { crumbs: crumbNav(crumbs), ui: UI, alt: YT.ui.alt, dir: LANGUAGES.find((x) => x.code === L.code)?.dir ?? 'ltr', next: nx ? { href: ytPath(L.code, nx.slug), title: nx.title } : null, related: { title: ch.title, items: open.filter((x) => x.slug !== item.slug).map((x) => ({ href: ytPath(L.code, x.slug), title: x.title })) } })}
 ${footer(false, alternates, YT.ui.disclaimer)}
+</body>
+</html>
+`;
+}
+
+/* ---------- country messengers: LINE · Zalo · Messenger · WeChat (scripts/build-messenger.mjs) ---------- */
+let MSG_ALL = {}; // lang → { app → course }
+const MSG_PRE = Object.fromEntries(await Promise.all(Object.entries(MESSENGERS).flatMap(([app, M]) => M.langs.map(async (c) => [`${app}|${c}`, await msgCourse(app, c)]))));
+const msgPath = (code, app, slug = '') => `/${seg(code)}/${app}/${slug ? `${slug}/` : ''}`;
+const msgOpen = (c, slug) => (slug ? c.chapters.some((ch) => ch.lessons.some((l) => l.slug === slug && l.open)) : c.count > 0);
+const msgAlts = (app, slug = '') => Object.fromEntries(Object.keys(MSG_ALL).filter((c) => MSG_ALL[c][app] && msgOpen(MSG_ALL[c][app], slug)).map((c) => [c, msgPath(c, app, slug)]));
+/** messenger courses offered on one language site: [{ key, href, title, desc }] (primary first) */
+function msgChoices(code) {
+  const out = [];
+  if (WA_ALL[code]?.count) out.push({ key: 'whatsapp', href: `/${seg(code)}/whatsapp/`, title: WA_ALL[code].text[0], desc: HOME_CARDS[code]?.wa ?? WA_ALL[code].text[1] });
+  for (const [app, c] of Object.entries(MSG_ALL[code] ?? {})) if (c.count) out.push({ key: app, href: msgPath(code, app), title: c.ui.title, desc: c.ui.card });
+  const p = primaryOf(code);
+  return out.sort((a, b) => (a.key === p ? -1 : b.key === p ? 1 : 0));
+}
+function msgOthers(code, current) {
+  const list = msgChoices(code).filter((x) => x.key !== current);
+  if (!list.length) return '';
+  const u = Object.values(MSG_ALL[code] ?? {})[0]?.ui;
+  return `<nav class="msg-other" aria-label="${esc(u?.other ?? 'Other messengers')}"><span>${esc(u?.otherLead ?? 'Learn another messenger:')}</span> ${list.map((x) => `<a class="msg-chip msg-chip--${x.key}" data-msg="${x.key}" href="${x.href}">${esc(x.title)}</a>`).join(' ')}</nav>`;
+}
+function msgIndexPage(app) {
+  const { UI } = L; const C = MSG_ALL[L.code][app];
+  const base = msgPath(L.code, app); const alternates = msgAlts(app);
+  const crumbs = [[UI.home, `/${seg(L.code)}/`], [C.ui.title, base]];
+  const ld = { '@type': 'Course', name: C.ui.title, description: msgSeoDesc(C), url: `${SITE_URL}${base}`, inLanguage: L.code, isAccessibleForFree: true, numberOfLessons: C.count, provider: { '@type': 'Organization', name: 'DigiStep365', url: `${SITE_URL}/` }, offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD', category: 'Free' }, hasCourseInstance: { '@type': 'CourseInstance', courseMode: 'online', courseWorkload: 'PT10M' } };
+  return `${head({ title: C.ui.seoTitle, desc: msgSeoDesc(C), path: base, index: true, crumbs, alternates, ld })}
+<body>
+${header()}
+<main class="page" id="main">
+${msgLandingMain(C, { href: (l) => msgPath(L.code, app, l.slug), crumbs: crumbNav(crumbs), others: msgOthers(L.code, app) })}
+</main>
+${footer(false, alternates, msgDisclaimer(C))}
+</body>
+</html>
+`;
+}
+function msgLessonPage(app, ch, item) {
+  const { UI } = L; const C = MSG_ALL[L.code][app];
+  const base = msgPath(L.code, app); const path = msgPath(L.code, app, item.slug);
+  const alternates = msgAlts(app, item.slug);
+  const crumbs = [[UI.home, `/${seg(L.code)}/`], [C.ui.title, base], [ch.title, `${base}#c${two(ch.num)}`], [item.title, path]];
+  const flat = C.chapters.flatMap((c) => c.lessons.filter((x) => x.open));
+  const nx = flat[flat.findIndex((x) => x.slug === item.slug) + 1];
+  const desc = msgLessonDesc(C, item); const name = msgLessonTitle(C, item);
+  const ld = { '@type': 'LearningResource', name, description: desc, url: `${SITE_URL}${path}`, inLanguage: L.code, isAccessibleForFree: true, learningResourceType: 'Step-by-step guide', teaches: C.ui.title, provider: { '@type': 'Organization', name: 'DigiStep365', url: `${SITE_URL}/` } };
+  return `${head({ title: `${name} | ${UI.brand}`, desc, path, index: true, crumbs, alternates, ld })}
+<body>
+${header()}
+<main class="page" id="main">
+${msgLessonMain(C, item, { crumbs: crumbNav(crumbs), ui: UI, dir: LANGUAGES.find((x) => x.code === L.code)?.dir ?? 'ltr', next: nx ? { href: msgPath(L.code, app, nx.slug), title: nx.title } : null, related: { title: ch.title, items: ch.lessons.filter((x) => x.open && x.slug !== item.slug).map((x) => ({ href: msgPath(L.code, app, x.slug), title: x.title })) } })}
+${footer(false, alternates, msgDisclaimer(C))}
 </body>
 </html>
 `;
@@ -715,6 +776,8 @@ export function build() {
   YT_ALL = Object.fromEntries(Object.keys(LOCALES).filter((c) => hasCourse(c, 'youtube')).map((c) => [c, ytCourse(c)]).filter(([, c]) => c && c.count));
   const waCatalog = loadWaCatalog();
   WA_ALL = Object.fromEntries(Object.keys(LOCALES).filter((c) => hasCourse(c, 'whatsapp')).map((c) => { const w = waCourse(c, waCatalog); return [c, { ...w, byId: new Map(w.chapters.flatMap((ch) => ch.lessons).map((l) => [l.id, l])) }]; }));
+  MSG_ALL = {};
+  for (const [app, M] of Object.entries(MESSENGERS)) for (const c of M.langs) if (LOCALES[c] && hasCourse(c, 'messenger')) { const course = MSG_PRE[`${app}|${c}`]; if (course?.count) (MSG_ALL[c] ??= {})[app] = course; }
   for (const code of Object.keys(LOCALES)) {
     WA = WA_ALL[code] ?? null;
     IP = IP_ALL[code] ?? null;
@@ -742,6 +805,11 @@ export function build() {
       out(ytPath(code), ytIndexPage());
       waSitemap.push({ path: ytPath(code), alts: ytAlts() });
       for (const ch of YT.chapters) for (const item of ch.lessons) if (item.open) { out(ytPath(code, item.slug), ytLessonPage(ch, item)); waSitemap.push({ path: ytPath(code, item.slug), alts: ytAlts(item.slug) }); }
+    }
+    for (const [app, C] of Object.entries(MSG_ALL[code] ?? {})) {
+      out(msgPath(code, app), msgIndexPage(app));
+      waSitemap.push({ path: msgPath(code, app), alts: msgAlts(app) });
+      for (const ch of C.chapters) for (const item of ch.lessons) if (item.open) { out(msgPath(code, app, item.slug), msgLessonPage(app, ch, item)); waSitemap.push({ path: msgPath(code, app, item.slug), alts: msgAlts(app, item.slug) }); }
     }
     if (WA?.count) {
       out(waPath(code), waIndexPage());

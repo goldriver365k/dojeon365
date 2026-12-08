@@ -1,6 +1,6 @@
 # DigiStep365
 
-> Free, sign-up-free digital lessons for seniors and smartphone beginners: how to use Samsung Galaxy, iPhone, KakaoTalk (Korea) / WhatsApp (other countries) and YouTube, step by step with pictures and voice. Korean site at https://digistep365.com/ and 19 more language sites. 17,155 pages in the sitemap.
+> Free, sign-up-free digital lessons for seniors and smartphone beginners: how to use Samsung Galaxy, iPhone, KakaoTalk (Korea) / WhatsApp (other countries) and YouTube, step by step with pictures and voice. Korean site at https://digistep365.com/ and 19 more language sites. 17,403 pages in the sitemap.
 
 Each lesson shows one action per step with a drawn example screen and a red circle on the button to press. Pictures are drawings for learning, not screenshots of the real apps; menu names may differ slightly by phone, country and app version. DigiStep365 is independent and not affiliated with Samsung, Apple, Kakao, Meta or Google.
 

@@ -32,24 +32,24 @@ export const HOME_SEO = {
     desc: 'Belajar cara menggunakan HP Samsung Galaxy, iPhone, dan WhatsApp dengan tutorial gratis, mudah, langkah demi langkah untuk pemula dan lansia.',
   },
   vi: {
-    title: 'Cách sử dụng điện thoại | Galaxy, iPhone và WhatsApp | DigiStep365',
-    desc: 'Học cách sử dụng điện thoại Samsung Galaxy, iPhone và WhatsApp với hướng dẫn miễn phí, dễ hiểu, từng bước cho người mới và người cao tuổi.',
+    title: 'Cách sử dụng điện thoại | Galaxy, iPhone và Zalo | DigiStep365',
+    desc: 'Học cách sử dụng điện thoại Samsung Galaxy, iPhone và Zalo với hướng dẫn miễn phí, dễ hiểu, từng bước cho người mới và người cao tuổi.',
   },
   th: {
-    title: 'วิธีใช้สมาร์ทโฟน | Galaxy, iPhone และ WhatsApp | DigiStep365',
-    desc: 'เรียนวิธีใช้ Samsung Galaxy, iPhone และ WhatsApp ฟรี ง่าย ทีละขั้นตอน สำหรับผู้เริ่มต้นและผู้สูงอายุ',
+    title: 'วิธีใช้สมาร์ทโฟน | Galaxy, iPhone และ LINE | DigiStep365',
+    desc: 'เรียนวิธีใช้ Samsung Galaxy, iPhone และ LINE ฟรี ง่าย ทีละขั้นตอน สำหรับผู้เริ่มต้นและผู้สูงอายุ',
   },
   ja: {
-    title: 'スマホの使い方 | Galaxy・iPhone・WhatsApp | DigiStep365',
-    desc: 'Galaxy、iPhone、WhatsAppの使い方を、初心者やシニアの方にもわかりやすく一歩ずつ解説する無料のスマホ教室です。',
+    title: 'スマホの使い方 | Galaxy・iPhone・LINE | DigiStep365',
+    desc: 'Galaxy、iPhone、LINEの使い方を、初心者やシニアの方にもわかりやすく一歩ずつ解説する無料のスマホ教室です。',
   },
   'zh-Hans': {
-    title: '智能手机使用教程 | Galaxy、iPhone 和 WhatsApp | DigiStep365',
-    desc: '免费学习三星 Galaxy、iPhone 和 WhatsApp 的使用方法。简单易懂的分步教程，适合初学者和老年人。',
+    title: '智能手机使用教程 | Galaxy、iPhone 和微信 | DigiStep365',
+    desc: '免费学习三星 Galaxy、iPhone 和微信的使用方法。简单易懂的分步教程，适合初学者和老年人。',
   },
   'zh-Hant': {
-    title: '智慧型手機使用教學 | Galaxy、iPhone 和 WhatsApp | DigiStep365',
-    desc: '免費學習三星 Galaxy、iPhone 和 WhatsApp 的使用方法。簡單易懂的逐步教學，適合初學者和長輩。',
+    title: '智慧型手機使用教學 | Galaxy、iPhone 和 LINE | DigiStep365',
+    desc: '免費學習三星 Galaxy、iPhone 和 LINE 的使用方法。簡單易懂的逐步教學，適合初學者和長輩。',
   },
   it: {
     title: 'Come usare lo smartphone | Galaxy, iPhone e WhatsApp | DigiStep365',
@@ -72,8 +72,8 @@ export const HOME_SEO = {
     desc: 'Belajar cara guna telefon Samsung Galaxy, iPhone dan WhatsApp dengan tutorial percuma, mudah dan langkah demi langkah untuk pemula dan warga emas.',
   },
   fil: {
-    title: 'Paano Gamitin ang Smartphone | Galaxy, iPhone at WhatsApp | DigiStep365',
-    desc: 'Alamin kung paano gamitin ang Samsung Galaxy, iPhone at WhatsApp sa libre, madali at hakbang-hakbang na aralin para sa baguhan at senior.',
+    title: 'Paano Gamitin ang Smartphone | Galaxy, iPhone at Messenger | DigiStep365',
+    desc: 'Alamin kung paano gamitin ang Samsung Galaxy, iPhone at Messenger sa libre, madali at hakbang-hakbang na aralin para sa baguhan at senior.',
   },
   bn: {
     title: 'স্মার্টফোন কীভাবে চালাবেন | Galaxy, iPhone ও WhatsApp | DigiStep365',

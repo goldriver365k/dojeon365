@@ -76,3 +76,16 @@
 @media (max-width: 40rem) {
   .page-head--hero .hero-slogan, .page-head--hero .hero-title, .page-head--hero .hero-intro, .page-head--hero .hero-feats { grid-column: 1; }
 }
+/* 나라별 메신저 카드: 각 메신저의 고유 색(로고는 쓰지 않는다) + ‘다른 메신저’ 바로가기 */
+.gc--line { --c: #06A847; --c-bg: #E3F7EA; }
+.gc--zalo { --c: #0068FF; --c-bg: #E5F0FF; }
+.gc--messenger { --c: #0866FF; --c-bg: #E7F0FF; }
+.gc--wechat { --c: #07A853; --c-bg: #E4F6EC; }
+.msg-other { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: var(--gap) 0 0; font-size: 1rem; color: var(--text-2); }
+.msg-chip { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 14px; border: 1.5px solid var(--rule); border-radius: 999px; background: var(--card); color: var(--text); font-weight: 700; text-decoration: none; }
+.msg-chip:hover { border-color: var(--accent); }
+.msg-chip::before { content: ''; width: 10px; height: 10px; border-radius: 50%; margin-inline-end: 8px; background: #25D366; }
+.msg-chip--line::before { background: #06C755; } .msg-chip--zalo::before { background: #0068FF; } .msg-chip--messenger::before { background: #0866FF; } .msg-chip--wechat::before { background: #07C160; } .msg-chip--kakaotalk::before { background: #FEE500; }
+.hc-practice { margin: var(--gap) 0; padding: 18px 20px; border: 1.5px solid var(--rule); border-radius: var(--radius-lg); background: var(--card); }
+.hc-practice h2 { margin: 0 0 6px; font-size: 1.25rem; }
+.msg-chip[hidden] { display: none; }

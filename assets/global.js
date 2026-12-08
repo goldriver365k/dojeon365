@@ -17,6 +17,35 @@
     if (b) { st.size = b.dataset.size; save(); setSize(st.size); }
   });
 
+  // Country messenger card (home page): the page shows the main messenger of the site's country.
+  // A messenger the visitor picked before wins; otherwise the browser region (en-PH → Messenger, ja-JP → LINE …) may switch the card,
+  // but only to a messenger that has a course in this language. The other messengers stay one tap away (.msg-other).
+  const card = document.querySelector('[data-msg-card]');
+  if (card) {
+    let opts = {}; let regions = {};
+    try { opts = JSON.parse(card.dataset.msgOpts || '{}'); regions = JSON.parse(card.dataset.msgRegion || '{}'); } catch { /* keep the built card */ }
+    const region = (navigator.languages || [navigator.language || '']).map((l) => (String(l).split('-')[1] || '').toUpperCase()).find(Boolean);
+    const want = [st.msg, regions[region]].find((k) => k && opts[k]);
+    const show = (k) => {
+      const o = opts[k]; if (!o || k === card.dataset.msgCard) return;
+      card.href = o.href;
+      card.querySelector('.gc__title').textContent = o.title;
+      card.querySelector('.gc__desc').textContent = o.desc;
+      card.className = card.className.replace(/\bgc--(line|zalo|messenger|wechat)\b/g, '').trim() + (k === 'whatsapp' ? '' : ` gc--${k}`);
+      card.dataset.msgCard = k;
+      document.querySelectorAll('.msg-other [data-msg]').forEach((a) => { a.hidden = a.dataset.msg === k; });
+    };
+    // the first (built) messenger must stay reachable from the chip row after a switch
+    const row = document.querySelector('.msg-other');
+    if (row && !row.querySelector(`[data-msg="${card.dataset.msgCard}"]`) && opts[card.dataset.msgCard]) {
+      const a = document.createElement('a'); const o = opts[card.dataset.msgCard];
+      a.className = `msg-chip msg-chip--${card.dataset.msgCard}`; a.dataset.msg = card.dataset.msgCard; a.href = o.href; a.textContent = o.title; a.hidden = true;
+      row.append(a);
+    }
+    if (want) show(want);
+    document.addEventListener('click', (e) => { const a = e.target.closest('.msg-other [data-msg], [data-msg-card]'); if (a) { st.msg = a.dataset.msg || a.dataset.msgCard; save(); } });
+  }
+
   if (!document.querySelector('[data-steps]')) return;
   const bar = document.querySelector('.bar');
   const tools = document.querySelector('.tools');

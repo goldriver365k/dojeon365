@@ -102,7 +102,7 @@ export const HERO = {
   vi: {
     slogan: 'Mỗi ngày một bước vào thế giới số mới',
     title: 'Thế giới số dễ dàng cho mọi người',
-    intro: 'Học cách dùng điện thoại Samsung Galaxy, iPhone và WhatsApp qua từng bước đơn giản.',
+    intro: 'Học cách dùng điện thoại Samsung Galaxy, iPhone và Zalo qua từng bước đơn giản.',
     feats: [
       ['Miễn phí', 'Ai cũng học miễn phí, không cần đăng ký.'],
       ['Hướng dẫn bằng hình', 'Vừa nhìn màn hình vừa làm theo từng bước.'],
@@ -114,7 +114,7 @@ export const HERO = {
   th: {
     slogan: 'วันละก้าว สู่โลกดิจิทัลใหม่',
     title: 'โลกดิจิทัลที่ทุกคนเรียนรู้ได้ง่าย',
-    intro: 'เรียนวิธีใช้ Samsung Galaxy, iPhone และ WhatsApp ทีละขั้นตอนแบบง่าย ๆ',
+    intro: 'เรียนวิธีใช้ Samsung Galaxy, iPhone และ LINE ทีละขั้นตอนแบบง่าย ๆ',
     feats: [
       ['เรียนฟรี', 'ทุกคนเรียนได้ฟรี ไม่ต้องสมัครสมาชิก'],
       ['ภาพประกอบ', 'ดูหน้าจอแล้วทำตามทีละขั้นตอน'],
@@ -126,7 +126,7 @@ export const HERO = {
   ja: {
     slogan: '1日1歩、新しいデジタルの世界へ',
     title: 'だれでもやさしく学べるデジタルの世界',
-    intro: 'Galaxy、iPhone、WhatsAppの使い方を、やさしい手順で学びましょう。',
+    intro: 'Galaxy、iPhone、LINEの使い方を、やさしい手順で学びましょう。',
     feats: [
       ['無料', '会員登録なしで、だれでも無料で学べます。'],
       ['絵で説明', '画面を見ながら一歩ずつまねして進めます。'],
@@ -138,7 +138,7 @@ export const HERO = {
   'zh-Hans': {
     slogan: '每天一小步，走进新的数字世界',
     title: '人人都能轻松学会的数字世界',
-    intro: '用简单的步骤学习三星 Galaxy、iPhone 和 WhatsApp 的使用方法。',
+    intro: '用简单的步骤学习三星 Galaxy、iPhone 和微信的使用方法。',
     feats: [
       ['免费学习', '无需注册，人人都能免费学习。'],
       ['图解说明', '看着屏幕一步一步跟着做。'],
@@ -150,7 +150,7 @@ export const HERO = {
   'zh-Hant': {
     slogan: '每天一小步，走進新的數位世界',
     title: '人人都能輕鬆學會的數位世界',
-    intro: '用簡單的步驟學習三星 Galaxy、iPhone 和 WhatsApp 的使用方法。',
+    intro: '用簡單的步驟學習三星 Galaxy、iPhone 和 LINE 的使用方法。',
     feats: [
       ['免費學習', '不用註冊，人人都能免費學習。'],
       ['圖解說明', '看著螢幕一步一步跟著做。'],
@@ -222,7 +222,7 @@ export const HERO = {
   fil: {
     slogan: 'Isang hakbang bawat araw sa bagong digital na mundo',
     title: 'Madaling digital na mundo para sa lahat',
-    intro: 'Matutong gumamit ng Samsung Galaxy, iPhone at WhatsApp sa simpleng mga hakbang.',
+    intro: 'Matutong gumamit ng Samsung Galaxy, iPhone at Messenger sa simpleng mga hakbang.',
     feats: [
       ['Libre', 'Kahit sino ay puwedeng matuto nang libre, walang sign-up.'],
       ['May larawan', 'Sundan isa-isa ang mga hakbang habang tinitingnan ang screen.'],
@@ -298,6 +298,7 @@ const CARD_ICONS = {
   galaxy: lu('<rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>'),
   iphone: lu('<rect width="14" height="20" x="5" y="2" rx="3" ry="3"/><path d="M10 5h4"/>'),
   wa: lu('<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>'),
+  msg: lu('<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M8 12h.01M12 12h.01M16 12h.01"/>'),
   yt: lu('<circle cx="12" cy="12" r="10"/><path d="M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z"/>'),
 };
 const CHEV = '<svg class="gc__chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -313,6 +314,6 @@ export function homeCards(lang, items) {
   const c = HOME_CARDS[lang] ?? HOME_CARDS.en;
   return `<h2 class="gc-h">${esc(c.choose)}</h2>
 <ul class="gc-grid">
-${items.map((it, i) => `  <li><a class="gc gc--${it.fam}" href="${it.href}"><span class="gc__tile">${CARD_ICONS[it.key]}<span class="gc__num" aria-hidden="true">${i + 1}</span></span><span class="gc__body"><span class="gc__title">${esc(it.title)}</span><span class="gc__desc">${esc(it.desc)}</span></span>${CHEV}</a></li>`).join('\n')}
+${items.map((it, i) => `  <li><a class="gc gc--${it.fam}" href="${it.href}"${it.attrs ?? ''}><span class="gc__tile">${CARD_ICONS[it.key]}<span class="gc__num" aria-hidden="true">${i + 1}</span></span><span class="gc__body"><span class="gc__title">${esc(it.title)}</span><span class="gc__desc">${esc(it.desc)}</span></span>${CHEV}</a></li>`).join('\n')}
 </ul>`;
 }
