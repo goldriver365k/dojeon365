@@ -21,9 +21,12 @@
       window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
       // Korean practice app uses #/ addresses: GTM's "History change" trigger sees these; this event is a fallback.
       window.addEventListener('hashchange', () => window.dataLayer.push({ event: 'virtual_page_view', page_location: location.href, page_title: document.title }));
-      const g = document.createElement('script');
-      g.async = true; g.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(gtm)}`;
-      document.head.appendChild(g);
+      // every configured container (gtm-id, gtm-id-2)
+      for (const c of [gtm, document.querySelector('meta[name="gtm-id-2"]')?.content].filter(Boolean)) {
+        const g = document.createElement('script');
+        g.async = true; g.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(c)}`;
+        document.head.appendChild(g);
+      }
       return;
     }
     window.gtag = function gtag() { window.dataLayer.push(arguments); };

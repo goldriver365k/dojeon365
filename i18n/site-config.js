@@ -16,6 +16,8 @@ const RAW = {
   // Google Tag Manager container ID, e.g. 'GTM-XXXXXXX'. Also loaded only after "Accept".
   // If both are set, GTM is used and the GA4 tag should be set up inside GTM.
   gtmId: 'GTM-KQXTB99T',
+  // Second GTM container (added 2026-12-07). Both containers load; set up each tag in only one of them so visits are not counted twice.
+  gtmId2: 'GTM-W5KBK825',
   // Google Search Console HTML-tag verification code (the content="..." value only).
   searchConsole: '',
   // Naver Search Advisor (서치어드바이저) HTML-tag verification code. Pasting the whole <meta> tag also works.
@@ -50,6 +52,7 @@ export function cleanGtm(v) {
 export const naverCodes = (c) => [...new Set([c.naverVerification, c.naverVerification2].filter(Boolean))];
 export const SITE_CONFIG = {
   gtmId: cleanGtm(env.GTM_ID || RAW.gtmId),
+  gtmId2: cleanGtm(env.GTM_ID_2 || RAW.gtmId2),
   ga4Id: cleanGa4(env.GA4_ID || RAW.ga4Id),
   searchConsole: cleanVerification(env.GOOGLE_SITE_VERIFICATION || RAW.searchConsole),
   naverVerification: cleanVerification(env.NAVER_SITE_VERIFICATION || RAW.naverVerification),

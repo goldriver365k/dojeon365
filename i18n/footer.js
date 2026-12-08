@@ -193,6 +193,7 @@ export const FOOTER = {
     tagline: 'Chinh phục thế giới số', slogan: 'Dễ cho mọi người, mỗi ngày một bước.',
     share: 'Chia sẻ trang này', kakao: 'KakaoTalk', facebook: 'Facebook', whatsapp: 'WhatsApp', copy: 'Sao chép liên kết', qr: 'Mã QR', more: 'Chia sẻ',
     copied: 'Đã sao chép liên kết. Hãy dán vào cuộc trò chuyện để chia sẻ.', kakaoCopied: 'Đã sao chép liên kết. Hãy dán vào cuộc trò chuyện KakaoTalk.',
+    zalo: 'Zalo', zaloCopied: 'Đã sao chép liên kết. Hãy mở Zalo và dán vào cuộc trò chuyện.',
     qrTitle: 'Quét bằng camera điện thoại', qrText: 'Đưa camera điện thoại vào mã này để mở digistep365.com.', close: 'Đóng',
     notice: 'Trang này là nền tảng giáo dục số độc lập, không phải dịch vụ chính thức của Samsung Electronics. Cách sử dụng có thể khác tùy theo mẫu máy và phiên bản phần mềm.',
     contact: 'Liên hệ', privacy: 'Chính sách quyền riêng tư', terms: 'Điều khoản sử dụng',
@@ -207,7 +208,7 @@ export const FOOTER = {
       ['Thay đổi và liên hệ', 'Chúng tôi có thể cập nhật điều khoản này. Thay đổi được đăng trên trang này kèm ngày.'],
     ],
     effective: 'Ngày hiệu lực', privacyShareH: 'Nút chia sẻ',
-    privacyShare: 'Nút chia sẻ chỉ mở KakaoTalk, Facebook hoặc WhatsApp khi bạn chạm vào. Chúng tôi không gửi dữ liệu nào cho các dịch vụ đó; mỗi dịch vụ có chính sách quyền riêng tư riêng. Mã QR và “Sao chép liên kết” hoạt động trong trình duyệt của bạn.',
+    privacyShare: 'Nút chia sẻ chỉ mở Zalo, Facebook hoặc WhatsApp khi bạn chạm vào. Chúng tôi không gửi dữ liệu nào cho các dịch vụ đó; mỗi dịch vụ có chính sách quyền riêng tư riêng. Mã QR và “Sao chép liên kết” hoạt động trong trình duyệt của bạn.',
     privacyContactH: 'Liên hệ', privacyContact: 'Câu hỏi hoặc yêu cầu về dữ liệu của bạn:',
   },
   tr: {
@@ -433,10 +434,13 @@ const ICON_PATH = {
   qr: 'M3 11h8V3H3v8zm2-6h4v4H5V5zM3 21h8v-8H3v8zm2-6h4v4H5v-4zM13 3v8h8V3h-8zm6 6h-4V5h4v4zM19 19h2v2h-2zM13 13h2v2h-2zM15 15h2v2h-2zM13 17h2v2h-2zM15 19h2v2h-2zM17 17h2v2h-2zM17 13h2v2h-2zM19 15h2v2h-2z',
   more: 'M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z',
 };
-export const SHARE_KINDS = ['kakao', 'facebook', 'whatsapp', 'copy', 'qr', 'more'];
-// 국가별: 한국(ko)에는 카카오톡만, 해외에는 WhatsApp만 (서로의 메신저 공유 단추는 두지 않는다)
-export const shareKinds = (lang) => SHARE_KINDS.filter((k) => (lang === 'ko' ? k !== 'whatsapp' : k !== 'kakao'));
-const icon = (k) => `<span class="share__ic share__ic--${k}" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" focusable="false"><path d="${ICON_PATH[k]}"/></svg></span>`;
+export const SHARE_KINDS = ['zalo', 'kakao', 'facebook', 'whatsapp', 'copy', 'qr', 'more'];
+// 국가별: 한국(ko)에는 카카오톡만, 해외에는 WhatsApp만 (서로의 메신저 공유 단추는 두지 않는다).
+// 베트남어(vi)에는 베트남에서 가장 많이 쓰는 메신저 Zalo를 맨 앞에 더한다.
+export const shareKinds = (lang) => SHARE_KINDS.filter((k) => (k === 'zalo' ? lang === 'vi' : lang === 'ko' ? k !== 'whatsapp' : k !== 'kakao'));
+const icon = (k) => (k === 'zalo'
+  ? '<span class="share__ic share__ic--zalo" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" focusable="false"><text x="12" y="15.5" text-anchor="middle" font-size="9.5" font-weight="800" font-family="Arial, sans-serif">Zalo</text></svg></span>'
+  : `<span class="share__ic share__ic--${k}" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" focusable="false"><path d="${ICON_PATH[k]}"/></svg></span>`);
 const escF = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /**
@@ -455,7 +459,7 @@ export function siteFooter({ lang, privacyHref, termsHref, shareUrl, langLinks, 
   const F = { ...FOOTER.en, ...FOOTER[lang] };
   const year = new Date().getFullYear();
   return `<footer class="sfoot" data-share-root data-share-url="${escF(shareUrl)}" data-share-text="${escF(F.shareText)}"
-  data-msg-copied="${escF(F.copied)}" data-msg-kakao="${escF(F.kakaoCopied)}">
+  data-msg-copied="${escF(F.copied)}" data-msg-kakao="${escF(F.kakaoCopied)}"${F.zaloCopied ? ` data-msg-zalo="${escF(F.zaloCopied)}"` : ''}>
   ${extra}
   <div class="sfoot__brand">
     <img src="${logo}" alt="" width="40" height="43">

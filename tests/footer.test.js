@@ -58,3 +58,11 @@ test('국내 정책 페이지: 개인정보처리방침 필수 항목과 이용�
   const t = read('/terms/index.html');
   for (const h of ['제1조', '공식 서비스가 아님', '연습 화면', '콘텐츠의 권리', '약관 변경과 문의']) assert.ok(t.includes(h), h);
 });
+
+test('베트남어판: Zalo 공유 단추가 맨 앞에 있고, 다른 언어에는 없다', () => {
+  assert.deepEqual(shareKinds('vi').slice(0, 1), ['zalo']);
+  for (const l of ['ko', 'en', 'ja', 'th']) assert.ok(!shareKinds(l).includes('zalo'), l);
+  const html = readFileSync('vi/index.html', 'utf8');
+  assert.ok(html.includes('data-share="zalo"') && html.includes('data-msg-zalo='));
+  assert.ok(!readFileSync('en/index.html', 'utf8').includes('data-share="zalo"'));
+});

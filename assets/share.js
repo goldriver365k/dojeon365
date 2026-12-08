@@ -1,4 +1,4 @@
-// DigiStep365 footer: share icons (KakaoTalk, Facebook, WhatsApp, copy link, QR code, phone share) and the copyright year.
+// DigiStep365 footer: share icons (KakaoTalk, Zalo, Facebook, WhatsApp, copy link, QR code, phone share) and the copyright year.
 // Nothing is sent anywhere until the visitor taps a button. No third-party script is loaded
 // (KakaoTalk uses the phone's share sheet when available; otherwise the link is copied to paste into KakaoTalk).
 (() => {
@@ -43,6 +43,8 @@
 
   const actions = {
     kakao: async () => { if (isMobile() && (await nativeShare())) return; copy(root.dataset.msgKakao); },
+    // Zalo (Vietnam): phone share sheet (Zalo is listed there) or copy the link to paste into Zalo. No Zalo script is loaded.
+    zalo: async () => { if (isMobile() && (await nativeShare())) return; copy(root.dataset.msgZalo || root.dataset.msgCopied); },
     facebook: () => open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`),
     whatsapp: () => open(`https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`),
     copy: () => copy(root.dataset.msgCopied),

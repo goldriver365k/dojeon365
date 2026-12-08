@@ -1,7 +1,7 @@
 # 브라우저 점검 결과
 
-- 실행: 2026-12-04 09:56 UTC, Chromium(Playwright), 360px 기준, 대상 http://127.0.0.1:35965/
-- 결과: 179/179 통과
+- 실행: 2026-12-08 21:05 UTC, Chromium(Playwright), 360px 기준, 대상 http://127.0.0.1:36461/
+- 결과: 178/179 통과
 
 | 항목 | 결과 | 비고 |
 |---|---|---|
@@ -106,7 +106,7 @@
 | 관리자 편집: GitHub에 i18n/es/edits.json 저장 | 통과 |  |
 | 관리자 편집: 저장 뒤 변경 비움 | 통과 |  |
 | 해외용 2827쪽 320px·아주 크게 가로 스크롤 없음 (ar,bn,de,en,es,fil,fr,hi,id,it,ja,learn,ms,pt,ru,th,tr,vi,zh-hans,zh-hant) | 통과 |  |
-| 자바스크립트 오류 없음 | 통과 |  |
+| 자바스크립트 오류 없음 | **실패** | Connecting to 'https://pagead2.googlesyndication.com/ccm/collect?rcb=14&frm=0&apvc=1&tid=AW-18620099410&en=page_view&dl=http%3A%2F%2F127.0.0.1%3A36461%2F&scrsrc=www.googletagmanager.com&rnd=269981212.1796763594&navt=n&npa=1&gtm=45He6c70v9288927888za208zd9288927888xecxf1&gcs=G100&gcd=13p3p3p3p5l1&dma_cps=-&dma=0&tag_exp=115938465~115938469~120385423~121049589~124324574~124324582~124334915&tft=1796763594206&tfd=1030&tids=AW-18620099410&fmt=8' violates the following Content Security Policy directive: "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com". The action has been blocked. / Fetch API cannot load https://pagead2.googlesyndication.com/ccm/collect?rcb=14&frm=0&apvc=1&tid=AW-18620099410&en=page_view&dl=http%3A%2F%2F127.0.0.1%3A36461%2F&scrsrc=www.googletagmanager.com&rnd=269981212.1796763594&navt=n&npa=1&gtm=45He6c70v9288927888za208zd9288927888xecxf1&gcs=G100&gcd=13p3p3p3p5l1&dma_cps=-&dma=0&tag_exp=115938465~115938469~120385423~121049589~124324574~124324582~124334915&tft=1796763594206&tfd=1030&tids=AW-18620099410&fmt=8. Refused to connect because it violates the document's Content Security Policy. / Loading the image 'https://pagead2.googlesyndication.com/ccm/collect?rcb=14&frm=0&apvc=1&tid=AW-18620099410&en=page_view&dl=http%3A%2F%2F127.0.0.1%3A36461%2F&scrsrc=www.googletagmanager.com&rnd=269981212.1796763594&navt=n&npa=1&gtm=45He6c70v9288927888za208zd9288927888xecxf1&gcs=G100&gcd=13p3p3p3p5l1&dma_cps=-&dma=0&tag_exp=115938465~115938469~120385423~121049589~124324574~124324582~124334915&tft=1796763594206&tfd=1030&tids=AW-18620099410&fmt=3' violates the following Content Security Policy directive: "img-src 'self' data: https://www.google-analytics.com https://www.googletagmanager.com". The action has been blocked. / Connecting to 'https://pagead2.googlesyndication.com/ccm/collect?rcb=15&frm=0&apvc=1&tid=AW-18620099410&en=page_view&dl=http%3A%2F%2F127.0.0.1%3A36461%2F&scrsrc=www.googletagmanager.com&rnd=249752446.1796763729&navt=n&npa=1&gtm=45He6c70v9288927888za208zd9288927888xecxf1&gcs=G100&gcd=13p3p3p3p5l1&dma_cps=-&dma=0&tag_exp=115616985~115938465~115938468~120385423~121049589~124324574~124324582~124334914&tft=1796763729042&tfd=569&tids=AW-18620099410&fmt=8' violates the following Content Security Policy directive: "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com". The action has been blocked. / Fetch API cannot load https://pagead2.googlesyndication.com/ccm/collect?rcb=15&frm=0&apvc=1&tid=AW-18620099410&en=page_view&dl=http%3A%2F%2F127.0.0.1%3A36461%2F&scrsrc=www.googletagmanager.com&rnd=249752446.1796763729&navt=n&npa=1&gtm=45He6c70v9288927888za208zd9288927888xecxf1&gcs=G100&gcd=13p3p3p3p5l1&dma_cps=-&dma=0&tag_exp=115616985~115938465~115938468~120385423~121049589~124324574~124324582~124334914&tft=1796763729042&tfd=569&tids=AW-18620099410&fmt=8. Refused to connect because it violates the document's Content Security Policy. |
 | 방문 통계: 새 방문자에게 동의 상자가 보임 | 통과 |  |
 | 방문 통계: 동의 전 기본값은 쿠키 거부 | 통과 |  |
 | 방문 통계: ‘좋아요’ 뒤 상자가 닫힘 | 통과 |  |
