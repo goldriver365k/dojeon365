@@ -78,7 +78,7 @@
   bar.className = 'hl-bar';
   const a = document.createElement('a');
   a.href = 'https://hellolife365.com';
-  const arrow = document.createElement('span'); arrow.setAttribute('aria-hidden', 'true'); arrow.textContent = rtl ? '→' : '←';
+  const arrow = document.createElement('span'); arrow.setAttribute('aria-hidden', 'true'); arrow.textContent = '🏠';
   const name = document.createElement('span'); name.textContent = 'HelloLife365';
   const label = document.createElement('span'); label.textContent = L[key] || L.en;
   a.append(arrow, name, label); bar.appendChild(a);
